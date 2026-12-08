@@ -71,15 +71,10 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple
 .pic-seg{display:inline-flex;gap:6px;background:#EDF1F7;border-radius:10px;padding:5px;margin:4px 0 16px}
 .pic-seg button{border:none;background:none;color:#46566A;padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
 .pic-seg button.active{background:#1B3A5C;color:#fff}
-.df-panel{max-width:520px;margin:40px auto;background:#F7F9FC;border:1px solid #D2DCE8;border-radius:16px;padding:36px;text-align:center}
-.df-icon{font-size:40px;margin-bottom:12px}
-.df-panel h3{font-size:18px;font-weight:800;color:#1E2A38;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
-.df-panel p{font-size:14px;color:#46566A;line-height:1.8}
-.df-panel .df-note{color:#1B3A5C;font-weight:700;margin-top:8px}
 @media (max-width:700px){.home-grid{grid-template-columns:1fr}}
 
 
-.back-home{position:fixed !important;top:16px;left:20px;z-index:1000;box-shadow:0 2px 8px rgba(27,58,92,.18);background:#fff;padding:7px 12px !important;}
+.back-home{position:fixed !important;top:16px;right:20px;z-index:1000;box-shadow:0 2px 8px rgba(27,58,92,.18);background:#fff;padding:7px 12px !important;}
 </style>
 <style>
 /* ========== 图片工具样式 ========== */
@@ -195,7 +190,7 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple
     <button class="home-card" data-view="viewAwd"><div class="hc-icon" style="background:#E8FDE8">🚚</div><h3>AWD装箱单转换</h3><p>转换装箱单为 AWD 上传格式</p></button>
     <button class="home-card" data-view="viewMskuConv"><div class="hc-icon" style="background:#E8F8FD">🔢</div><h3>MSKU转换</h3><p>MSKU 逗号格式转换</p></button>
     <button class="home-card" data-view="viewTutorial"><div class="hc-icon" style="background:#FDF8E8">📖</div><h3>使用教程</h3><p>各工具操作说明与流程</p></button>
-    <button class="home-card" data-view="viewDateFix"><div class="hc-icon" style="background:#F3E4E4">📅</div><h3>批量改日期 <span class="hc-tag">不适配</span></h3><p>如有需要，找我要单文件</p></button>
+    <button class="home-card" data-view="viewDateFix"><div class="hc-icon" style="background:#F3E4E4">📅</div><h3>批量改日期 <span class="hc-tag">不可通用店铺</span></h3><p>将 Offering/Merchant Release Date 改为指定日期 · 自动生成后台上传文件</p></button>
   </div>
 </section>
 <section class="view active" id="viewPicSingle">
@@ -485,7 +480,7 @@ window.ExcelJS || document.write('<script src="https://cdnjs.cloudflare.com/ajax
   if(btn){ btn.onclick=function(){ if(side) side.classList.toggle('collapsed'); btn.textContent=side&&side.classList.contains('collapsed')?'▶':'◀ 收起导航'; }; }
 
   var pageMap={'viewPicSingle':'page-single','viewPicMulti':'page-multi','viewAdGen':null,'viewCoupon':null,'viewAwd':null,'viewMskuConv':null,'viewDateFix':null};
-  var subMap={'viewPicSingle':'批量图片 · 单ASIN批量打包','viewPicMulti':'批量图片 · 多ASIN分组打包','viewAdGen':'批量广告工具','viewCoupon':'批量Coupon生成','viewAwd':'AWD装箱单转换','viewMskuConv':'MSKU转换','viewTutorial':'使用教程','viewDateFix':'批量改日期（不适配）'};
+  var subMap={'viewPicSingle':'批量图片 · 单ASIN批量打包','viewPicMulti':'批量图片 · 多ASIN分组打包','viewAdGen':'批量广告工具','viewCoupon':'批量Coupon生成','viewAwd':'AWD装箱单转换','viewMskuConv':'MSKU转换','viewTutorial':'使用教程','viewDateFix':'批量改日期（不可通用店铺）'};
 
   function showView(id){
     document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
@@ -4376,14 +4371,7 @@ const BASE_TPL_B64_DE = "UEsDBAoAAAAAAIdO4kAAAAAAAAAAAAAAAAAJAAAAZG9jUHJvcHMvUEs
 <section class="view" id="viewNewListing" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="new-listing.html?embed=1" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
 <section class="view" id="viewNewListingV2" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="new-listing-v2.html?embed=1" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
 <section class="view" id="viewMskuConv" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="msku-converter.html?embed=1" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
-<section class="view" id="viewDateFix">
-  <div class="df-panel">
-    <div class="df-icon">📅</div>
-    <h3>批量改日期 <span class="hc-tag">不适配</span></h3>
-    <p>该工具暂未适配到本工作台。</p>
-    <p class="df-note">如有需要，找我要单文件。</p>
-  </div>
-</section>
+<section class="view" id="viewDateFix" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="date-fix.html?embed=1" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
 <section class="view" id="viewTutorial" style="padding:0;background:#f5f7fa;width:100%;height:calc(100vh);overflow:hidden"><iframe src="tutorial.html?v=8" style="width:100%;height:100%;border:none;display:block"></iframe></section>
 
 
