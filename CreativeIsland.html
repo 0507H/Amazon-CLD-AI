@@ -51,6 +51,35 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple
 .topbar .t1{font-size:19px;font-weight:800;color:#0b1f3a}
 .topbar .t2{font-size:12.5px;color:#6b7280}
 @media (max-width:700px){#sidebar{position:fixed;z-index:100;height:100vh}#content{margin-left:64px}}
+
+/* ========== 卡片首页布局（改造） ========== */
+#sidebar{display:none !important}
+#shell{display:block}
+#content{margin-left:0 !important;padding:24px 28px}
+.back-home{display:inline-flex;align-items:center;gap:6px;border:1px solid #D2DCE8;background:#fff;color:#24507E;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.back-home:hover{background:#EDF1F7}
+.home-head{display:flex;align-items:center;gap:14px;margin:6px 0 24px}
+.home-title{font-size:22px;font-weight:800;color:#1B3A5C}
+.home-sub{font-size:13px;color:#7C8AA0;margin-top:3px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.home-card{display:flex;flex-direction:column;gap:10px;background:#F7F9FC;border:1px solid #D2DCE8;border-radius:14px;padding:22px;cursor:pointer;text-align:left;font-family:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}
+.home-card:hover{transform:translateY(-3px);border-color:#24507E;box-shadow:0 8px 22px rgba(27,58,92,.12)}
+.hc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.home-card h3{font-size:16px;font-weight:700;color:#1E2A38;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.home-card p{font-size:13px;color:#46566A;line-height:1.6}
+.hc-tag{font-size:11px;background:#B91C1C;color:#fff;padding:2px 8px;border-radius:8px;font-weight:500}
+.pic-seg{display:inline-flex;gap:6px;background:#EDF1F7;border-radius:10px;padding:5px;margin:4px 0 16px}
+.pic-seg button{border:none;background:none;color:#46566A;padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.pic-seg button.active{background:#1B3A5C;color:#fff}
+.df-panel{max-width:520px;margin:40px auto;background:#F7F9FC;border:1px solid #D2DCE8;border-radius:16px;padding:36px;text-align:center}
+.df-icon{font-size:40px;margin-bottom:12px}
+.df-panel h3{font-size:18px;font-weight:800;color:#1E2A38;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.df-panel p{font-size:14px;color:#46566A;line-height:1.8}
+.df-panel .df-note{color:#1B3A5C;font-weight:700;margin-top:8px}
+@media (max-width:700px){.home-grid{grid-template-columns:1fr}}
+
+
+.back-home{position:fixed !important;top:16px;left:20px;z-index:1000;box-shadow:0 2px 8px rgba(27,58,92,.18);background:#fff;padding:7px 12px !important;}
 </style>
 <style>
 /* ========== 图片工具样式 ========== */
@@ -146,7 +175,7 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple
       <button class="child-item direct-item" data-view="viewAdGen"><span class="ic">📝</span><span class="txt">&nbsp;批量广告工具</span></button>
       <button class="child-item direct-item" data-view="viewCoupon"><span class="ic">🎟️</span><span class="txt">&nbsp;批量Coupon生成</span></button>
       <button class="child-item direct-item" data-view="viewAwd"><span class="ic">🚚</span><span class="txt">&nbsp;AWD装箱单转换</span></button>
-      <button class="child-item direct-item" data-view="viewMskuConv"><span class="ic">🔤</span><span class="txt">&nbsp;MSKU转换</span></button>
+      <button class="child-item direct-item" data-view="viewMskuConv"><span class="ic">🔢</span><span class="txt">&nbsp;MSKU转换</span></button>
       <button class="child-item direct-item" data-view="viewTutorial"><span class="ic">📖</span><span class="txt">&nbsp;使用教程</span></button>
     </nav>
     <div class="toggle-bar"><button id="btnCollapse">◀ 收起导航</button></div>
@@ -157,13 +186,30 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple
       <div><div class="t1">创乐岛-AI工具</div><div class="t2">图片批量转换 · 广告批量生成</div></div>
     </div>
 
-    <section class="view active" id="viewPicSingle">
+    
+<section class="view active" id="viewHome">
+  <div class="home-grid">
+    <button class="home-card" data-view="viewPicSingle"><div class="hc-icon" style="background:#E3EBF4">📦</div><h3>批量图片</h3><p>单ASIN / 多ASIN 图片分组打包，自动按规则命名</p></button>
+    <button class="home-card" data-view="viewAdGen"><div class="hc-icon" style="background:#F0E8FD">📝</div><h3>批量广告工具</h3><p>批量生成广告投放文件</p></button>
+    <button class="home-card" data-view="viewCoupon"><div class="hc-icon" style="background:#FDE8F4">🎟️</div><h3>批量Coupon生成</h3><p>批量生成优惠券创建文件，自动排查报错ASIN</p></button>
+    <button class="home-card" data-view="viewAwd"><div class="hc-icon" style="background:#E8FDE8">🚚</div><h3>AWD装箱单转换</h3><p>转换装箱单为 AWD 上传格式</p></button>
+    <button class="home-card" data-view="viewMskuConv"><div class="hc-icon" style="background:#E8F8FD">🔢</div><h3>MSKU转换</h3><p>MSKU 逗号格式转换</p></button>
+    <button class="home-card" data-view="viewTutorial"><div class="hc-icon" style="background:#FDF8E8">📖</div><h3>使用教程</h3><p>各工具操作说明与流程</p></button>
+    <button class="home-card" data-view="viewDateFix"><div class="hc-icon" style="background:#F3E4E4">📅</div><h3>批量改日期 <span class="hc-tag">不适配</span></h3><p>如有需要，找我要单文件</p></button>
+  </div>
+</section>
+<section class="view active" id="viewPicSingle">
       <div id="picTool">
 <div class="tool-head">
   <div class="th-logo"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#3b82f6"/><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff"/><circle cx="9" cy="9" r="1.5" fill="#3b82f6"/><path d="M19 14l-4-4-6 6" stroke="#3b82f6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <h1>亚马逊图片批量上传转换器</h1>
   <span class="th-sub">本地运行 · 图片不上传服务器 · 自动按规则命名</span>
 </div>
+<div class="pic-seg" data-picseg>
+  <button data-view="viewPicSingle">单ASIN批量打包</button>
+  <button data-view="viewPicMulti">多ASIN分组打包</button>
+</div>
+
 <div class="page active" id="page-single">
       <div class="page-card">
         <h3>单ASIN批量打包 <span style="font-weight:normal;font-size:14px;color:#666">单个商品图片快速处理，输出单ASIN压缩包</span></h3>
@@ -224,6 +270,11 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple
   <h1>多ASIN分组打包</h1>
   <span class="th-sub">按文件夹名自动分组 · ZIP内无文件夹层级</span>
 </div>
+<div class="pic-seg" data-picseg>
+  <button data-view="viewPicSingle">单ASIN批量打包</button>
+  <button data-view="viewPicMulti">多ASIN分组打包</button>
+</div>
+
 <div class="page" id="page-multi">
       <div class="page-card">
         <h3>多ASIN文件夹分组打包 <span style="font-weight:normal;font-size:14px;color:#444">按文件夹名自动分组，ZIP内无文件夹层级</span></h3>
@@ -417,14 +468,6 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple
   </section>
 
   <footer>亚马逊批量广告表格生成器 · 纯本地运行，文件不上传服务器 · 生成结果仅供内部批量操作使用</footer>
-
-
-
-
-
-
-
-
 </main>
 
 <div class="toast" id="toast"></div>
@@ -435,69 +478,46 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple
 window.ExcelJS || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"><\/script>');
 </script>
 <script>
-/* ========== 外壳导航 ========== */
+/* ========== 外壳导航（卡片布局） ========== */
 (function(){
   var side=document.getElementById('sidebar');
-  document.getElementById('btnCollapse').onclick=function(){
-    side.classList.toggle('collapsed');
-    var btn=document.getElementById('btnCollapse');
-    btn.textContent=side.classList.contains('collapsed')?'▶':'◀ 收起导航';
-  };
-  var parents=document.querySelectorAll('.group-parent');
-  var pageMap2={'img':'viewPicSingle'};
-  parents.forEach(function(p){
-    p.onclick=function(){
-      // 收起状态下：先展开导航栏，再激活默认视图
-      if(side.classList.contains('collapsed')){
-        side.classList.remove('collapsed');
-        var btn=document.getElementById('btnCollapse');
-        btn.textContent='◀ 收起导航';
-        // 展开该父级子菜单
-        p.classList.add('open');
-        var wrap0=document.querySelector('[data-wrap="'+p.dataset.group+'"]');
-        if(wrap0) wrap0.classList.add('open');
-        // 激活默认视图（批量图片 -> 单ASIN）
-        var tv=pageMap2[p.dataset.group];
-        if(tv){
-          var target=document.querySelector('.child-item[data-view="'+tv+'"]');
-          if(target) target.click();
-        }
-        return;
-      }
-      var g=p.dataset.group;
-      var wrap=document.querySelector('[data-wrap="'+g+'"]');
-      p.classList.toggle('open');
-      wrap.classList.toggle('open');
-    };
+  var btn=document.getElementById('btnCollapse');
+  if(btn){ btn.onclick=function(){ if(side) side.classList.toggle('collapsed'); btn.textContent=side&&side.classList.contains('collapsed')?'▶':'◀ 收起导航'; }; }
+
+  var pageMap={'viewPicSingle':'page-single','viewPicMulti':'page-multi','viewAdGen':null,'viewCoupon':null,'viewAwd':null,'viewMskuConv':null,'viewDateFix':null};
+  var subMap={'viewPicSingle':'批量图片 · 单ASIN批量打包','viewPicMulti':'批量图片 · 多ASIN分组打包','viewAdGen':'批量广告工具','viewCoupon':'批量Coupon生成','viewAwd':'AWD装箱单转换','viewMskuConv':'MSKU转换','viewTutorial':'使用教程','viewDateFix':'批量改日期（不适配）'};
+
+  function showView(id){
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+    var view=document.getElementById(id);
+    if(view) view.classList.add('active');
+    var contentEl=document.getElementById('content');
+    var topbar=document.querySelector('#content > .topbar');
+    if(id==='viewTutorial'){ if(contentEl){contentEl.style.overflow='hidden';contentEl.style.padding='0';} if(topbar) topbar.style.display='none'; }
+    else { if(contentEl){contentEl.style.overflow='';contentEl.style.padding='';} if(topbar) topbar.style.display=''; }
+    var t1=document.querySelector('.topbar .t1');
+    var t2=document.querySelector('.topbar .t2');
+    if(id==='viewHome'){ if(t1)t1.textContent='创乐岛-AI工具'; if(t2)t2.textContent='运营工具合集 · 选择工具开始使用'; }
+    else { if(t2 && subMap[id]) t2.textContent=subMap[id]; }
+    var pid=pageMap[id];
+    document.querySelectorAll('#picTool').forEach(function(tool){
+      tool.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+      if(pid){var pg=tool.querySelector('#'+pid); if(pg) pg.classList.add('active');}
+    });
+    document.querySelectorAll('[data-picseg] button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.view===id);
+    });
+    var back=document.getElementById('backHome');
+    if(back) back.style.display = id==='viewHome' ? 'none' : 'inline-flex';
+    if(contentEl) contentEl.scrollTop=0;
+  }
+
+  document.querySelectorAll('[data-view]').forEach(function(el){
+    el.addEventListener('click', function(e){ e.preventDefault(); showView(el.dataset.view); });
   });
-  var items=document.querySelectorAll('.child-item');
-  // 视图映射：每个视图对应要激活的 #picTool 内 page
-  var pageMap={'viewPicSingle':'page-single','viewPicMulti':'page-multi','viewAdGen':null,'viewCoupon':null,'viewAwd':null,'viewProfit':null,'viewNewListing':null,'viewNewListingV2':null,'viewMskuConv':null};
-  var subMap={'viewPicSingle':'图片批量转换 · 广告批量生成','viewPicMulti':'图片批量转换 · 广告批量生成','viewAdGen':'广告批量生成','viewCoupon':'Coupon生成','viewAwd':'AWD装箱单转换','viewProfit':'利润测算','viewNewListing':'新品上传转换器','viewNewListingV2':'新品上传2.0','viewMskuConv':'MSKU逗号转换','viewTutorial':'工具使用教程'};
-  items.forEach(function(it){
-    it.onclick=function(){
-      items.forEach(function(x){x.classList.remove('active')});
-      document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active')});
-      it.classList.add('active');
-      var view=document.getElementById(it.dataset.view);
-      view.classList.add('active');
-      // Lock outer scroll when tutorial view active
-      var contentEl=document.getElementById('content');
-      var topbar=document.querySelector('.topbar');
-      if(it.dataset.view==='viewTutorial'){contentEl.style.overflow='hidden';contentEl.style.padding='0';if(topbar)topbar.style.display='none';}
-      else{contentEl.style.overflow='';contentEl.style.padding='';if(topbar)topbar.style.display='';}
-      var sub=document.querySelector('.topbar .t2');
-      if(sub && subMap[it.dataset.view]) sub.textContent=subMap[it.dataset.view];
-      // 同步激活图片工具内部 page
-      var pid=pageMap[it.dataset.view];
-      var tools=document.querySelectorAll('#picTool');
-      tools.forEach(function(t){
-        t.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
-        if(pid){var pg=t.querySelector('#'+pid); if(pg) pg.classList.add('active');}
-      });
-    };
-  });
-  items[0].click();
+  document.addEventListener('click', function(e){ var b=e.target.closest('#backHome'); if(b){ e.preventDefault(); showView('viewHome'); } });
+
+  showView('viewHome');
 })();
 </script>
 <script>
@@ -4356,6 +4376,14 @@ const BASE_TPL_B64_DE = "UEsDBAoAAAAAAIdO4kAAAAAAAAAAAAAAAAAJAAAAZG9jUHJvcHMvUEs
 <section class="view" id="viewNewListing" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="new-listing.html?embed=1" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
 <section class="view" id="viewNewListingV2" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="new-listing-v2.html?embed=1" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
 <section class="view" id="viewMskuConv" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="msku-converter.html?embed=1" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
+<section class="view" id="viewDateFix">
+  <div class="df-panel">
+    <div class="df-icon">📅</div>
+    <h3>批量改日期 <span class="hc-tag">不适配</span></h3>
+    <p>该工具暂未适配到本工作台。</p>
+    <p class="df-note">如有需要，找我要单文件。</p>
+  </div>
+</section>
 <section class="view" id="viewTutorial" style="padding:0;background:#f5f7fa;width:100%;height:calc(100vh);overflow:hidden"><iframe src="tutorial.html?v=8" style="width:100%;height:100%;border:none;display:block"></iframe></section>
 
 
@@ -4369,4 +4397,5 @@ const BASE_TPL_B64_DE = "UEsDBAoAAAAAAIdO4kAAAAAAAAAAAAAAAAAJAAAAZG9jUHJvcHMvUEs
   </div>
 </div>
 <!-- UPGRADE-MASK-END -->
+<button id="backHome" class="back-home" style="display:none">← 返回首页</button>
 </body></html>
