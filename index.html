@@ -372,6 +372,7 @@ if(!/Lark|Feishu|lark|feishu/i.test(navigator.userAgent)){
       <button type="button" class="btn btn-blue btn-sm" id="btnDlCur">下载批量表.xlsx</button>
       <button type="button" class="btn btn-green btn-sm" id="btnDlAll">下载全部</button>
       <button type="button" class="btn btn-green btn-sm" id="btnPickDir">选择下载文件夹…</button>
+<button type="button" class="btn btn-ghost btn-sm" id="btnRestoreDir" style="display:none">🔄 恢复上次目录</button>
       <button type="button" class="btn btn-green btn-sm" id="btnCopyAll">复制所有结果</button>
       <span class="dlbar-info" id="dlDirInfo">下载位置：浏览器默认目录</span>
     </div>
@@ -2189,9 +2190,37 @@ function saveBlob(blob, name){
   document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1200);
 }
-// 固定下载文件夹（File System Access API，需新版 Chrome/Edge；不支持或失败时自动回退默认下载）
+// 固定下载文件夹（File System Access API + IndexedDB 记忆，仅作用于下载批量表/下载全部；不支持或失败时自动回退默认下载）
 let dlDir=null, dlDirName='';
+function _adOpenDirDB(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB){res(null);return;}
+    const r=indexedDB.open('ccs_ad_gen_dir_db',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('handles');
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function _adSaveDirHandle(h){
+  try{
+    const db=await _adOpenDirDB(); if(!db) return;
+    await new Promise((res,rej)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(h,'adOutDir');tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+  }catch(e){}
+}
+async function _adLoadDirHandle(){
+  try{
+    const db=await _adOpenDirDB(); if(!db) return null;
+    return await new Promise((res,rej)=>{const tx=db.transaction('handles','readonly');const g=tx.objectStore('handles').get('adOutDir');g.onsuccess=()=>res(g.result||null);g.onerror=()=>rej(g.error);});
+  }catch(e){return null;}
+}
+async function _adEnsureRW(h){
+  if(!h) return false;
+  if(await h.queryPermission({mode:'readwrite'})==='granted') return true;
+  return (await h.requestPermission({mode:'readwrite'}))==='granted';
+}
 async function saveViaDir(name, blob){
+  const ok=await _adEnsureRW(dlDir);
+  if(!ok) throw new Error('未授予目录写入权限');
   const fh=await dlDir.getFileHandle(name,{create:true});
   const w=await fh.createWritable();
   await w.write(blob);
@@ -2211,20 +2240,51 @@ async function saveFile(name, blob){
   saveBlob(blob, name);
   toast('已下载 '+name);
 }
+function _adApplyDirUI(h){
+  dlDir=h; dlDirName=h.name;
+  $('dlDirInfo').textContent='已固定保存到：「'+h.name+'」';
+  $('dlDirInfo').classList.add('ok');
+  const rb=$('btnRestoreDir'); if(rb) rb.style.display='none';
+}
 async function pickDir(){
   try{
     if(!window.showDirectoryPicker){
       toast('当前浏览器不支持选择文件夹，请用新版 Chrome/Edge，或继续使用默认下载', true);
       return;
     }
-    const h=await window.showDirectoryPicker();
-    dlDir=h; dlDirName=h.name;
-    $('dlDirInfo').textContent='已固定下载到：「'+h.name+'」';
-    $('dlDirInfo').classList.add('ok');
+    const h=await window.showDirectoryPicker({mode:'readwrite'});
+    await _adSaveDirHandle(h);
+    _adApplyDirUI(h);
+    toast('已固定保存目录：「'+h.name+'」');
   }catch(e){
     if(e && e.name!=='AbortError'){ console.warn(e); toast('选择文件夹失败：'+(e.message||'未知错误'), true); }
   }
 }
+async function restoreDir(){
+  const saved=await _adLoadDirHandle();
+  if(!saved) return;
+  try{
+    if(await _adEnsureRW(saved)){
+      _adApplyDirUI(saved);
+      toast('已恢复保存目录：「'+saved.name+'」');
+    }else{
+      toast('未授予写入权限，请重新选择文件夹', true);
+    }
+  }catch(e){
+    toast('恢复目录失败，请重新点击「选择下载文件夹…」', true);
+  }
+}
+(async function _adInitSavedDir(){
+  const rb=$('btnRestoreDir');
+  if(rb) rb.onclick=restoreDir;
+  if(!window.showDirectoryPicker) return;
+  const saved=await _adLoadDirHandle();
+  if(saved && rb){
+    rb.textContent='🔄 恢复：'+saved.name;
+    rb.style.display='inline-flex';
+    $('dlDirInfo').textContent='上次目录：「'+saved.name+'」（点左侧恢复即可直写）';
+  }
+})();
 // 复制所有结果（TSV 文本，可直接粘贴到 Excel / 表格）
 async function copyAllResults(){
   const result=state.result && state.result.result;
