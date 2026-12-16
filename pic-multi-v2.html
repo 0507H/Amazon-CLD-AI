@@ -5,122 +5,257 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>批量上传图片2.0</title>
 <style>
+:root {
+  --navy: #0E3A57; --navy-2: #15496B; --teal: #1BA3B8; --teal-hover: #148698;
+  --coral: #B8423A; --amber: #E08A2E; --emerald: #059669;
+  --bg: #F2F7FA; --card: #FFFFFF; --panel: #FFFFFF; --line: #E3E8ED; --line2: #EEF1F4; --border: #E3E8ED;
+  --t1: #12212E; --t2: #64748B; --t3: #8797A6;
+  --primary: #1BA3B8; --primary-hover: #148698; --primary-soft: #E7F3F7;
+  --tint-blue: #E7F3F7; --tint-red: #FBEDEA; --tint-amber: #FCF2E2;
+  --danger: #B8423A; --danger-soft: #FBEDEA; --warning: #E08A2E; --warning-soft: #FCF2E2;
+  --radius-card: 10px;
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --page-pad: 18px 24px 36px;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg,#E9EEF5);color:var(--t1,#333)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--t1);font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
 .view{display:block !important}
+code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:12px;
+  background:var(--line2);color:var(--t1);padding:1px 5px;border-radius:4px;
+}
 
-/* ========== 图片工具 2.0 样式（完全兼容工作台 10 套主题） ========== */
-#picTool *{box-sizing:border-box;margin:0;padding:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-#picTool .tool-head{min-height:56px;padding:0 22px;display:flex;align-items:center;gap:14px;background:#16212e;color:#fff;border-radius:var(--radius-card,10px) var(--radius-card,10px) 0 0}
-#picTool .tool-head .th-logo{width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex:none}
-#picTool .tool-head h1{font-size:18px;font-weight:700;letter-spacing:.5px;color:#fff;margin:0;line-height:1;white-space:nowrap}
-#picTool .tool-head .th-badge{background:#ff9f00;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.3px}
-#picTool .tool-head .th-sub{font-size:12.5px;color:#cbd5e1;margin-left:6px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ========== 图片工具 2.0 统一样式（对齐全站工作台 10 套主题 & 双暗黑主题） ========== */
+#picTool *{box-sizing:border-box}
+#picTool .tool-head{
+  height:52px;min-height:52px;max-height:52px;padding:0 24px;
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);color:var(--t1);
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:30;
+}
+#picTool .tool-head .th-logo{display:none}
+#picTool .tool-head h1{font-size:15.5px;font-weight:600;color:var(--t1);margin:0;line-height:1.3;white-space:nowrap}
+#picTool .tool-head .th-badge{
+  background:var(--primary-soft);color:var(--teal);border:1px solid var(--line);
+  font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;
+}
+#picTool .tool-head .th-sub{
+  font-size:12px;color:var(--t3);font-weight:400;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#picTool .tool-head .btn-standalone{
+  display:none;margin-left:auto;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500;
+  text-decoration:none;white-space:nowrap;
+  background:var(--bg);color:var(--t1);border:1px solid var(--line);transition:all .15s;
+}
+#picTool .tool-head .btn-standalone:hover{border-color:var(--teal);color:var(--teal)}
 
-#picTool .page-card{background:var(--card,#F7F9FC);border-radius:0 0 var(--radius-card,10px) var(--radius-card,10px);padding:20px;box-shadow:var(--card-shadow,0 2px 10px rgba(0,0,0,.06));border:1px solid var(--border,#dce4f0);border-top:none}
+#picTool .page{max-width:100%;margin:0;padding:var(--page-pad)}
+#picTool .page-card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius-card);padding:18px 20px;box-shadow:var(--card-shadow);
+}
+
+/* 顶部提示条 */
+#picTool .tip-ok{
+  background:var(--primary-soft);border:1px solid var(--line);color:var(--t1);
+  padding:10px 14px;border-radius:var(--radius-card);font-size:12.5px;margin-bottom:14px;line-height:1.6;
+}
+#picTool .tip-ok strong{color:var(--teal)}
+#picTool .tip-error{
+  background:var(--danger-soft);border:1px solid rgba(184,66,58,.32);color:var(--danger);
+  padding:8px 12px;border-radius:7px;font-size:12.5px;margin-bottom:10px;
+}
+#picTool .main-warn-icon{color:var(--danger);font-weight:700}
 
 /* 步骤引导卡片 */
-#picTool .flow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+#picTool .flow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
 @media(max-width:980px){#picTool .flow-grid{grid-template-columns:1fr}}
-#picTool .step-card{background:var(--panel,#fff);border:1px solid var(--border,#dce4f0);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#picTool .step-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);
+  box-shadow:var(--card-shadow);padding:14px 16px;display:flex;flex-direction:column;gap:10px;
+}
 #picTool .step-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#picTool .step-title{font-size:14px;font-weight:700;color:var(--t1,#1B3A5C);display:flex;align-items:center;gap:7px}
-#picTool .step-num{width:22px;height:22px;border-radius:50%;background:var(--primary,#24507E);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
-#picTool .step-status{font-size:12px;padding:2px 8px;border-radius:999px;background:#eef2f7;color:#64748b;white-space:nowrap}
-#picTool .step-status.ok{background:#dcfce7;color:#15803d;font-weight:600}
-#picTool .step-status.warn{background:#fef3c7;color:#b45309;font-weight:600}
-#picTool .step-desc{font-size:12.5px;color:var(--t2,#556);line-height:1.5}
+#picTool .step-title{font-size:13.5px;font-weight:600;color:var(--t1);display:flex;align-items:center;gap:7px}
+#picTool .step-num{
+  width:21px;height:21px;border-radius:50%;background:var(--teal);color:#fff;
+  font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;
+}
+#picTool .step-status{
+  font-size:11.5px;padding:2px 8px;border-radius:999px;
+  background:var(--line2);color:var(--t2);border:1px solid var(--line);white-space:nowrap;
+}
+#picTool .step-status.ok{background:rgba(5,150,105,.12);color:#059669;border-color:rgba(5,150,105,.28);font-weight:600}
+#picTool .step-status.warn{background:var(--warning-soft);color:var(--warning);border-color:rgba(224,138,46,.3);font-weight:600}
+#picTool .step-desc{font-size:12px;color:var(--t2);line-height:1.55}
 #picTool .step-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#picTool .step-opt{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--t2,#475569);padding-top:4px;border-top:1px dashed var(--line,#e2e8f0)}
-#picTool .step-opt label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-#picTool .mini-input{padding:4px 8px;border:1px solid var(--border,#bcc8dd);border-radius:5px;font-size:12.5px;background:var(--panel,#fff);color:var(--t1,#222)}
-#picTool .subcat-box{display:none;margin-top:4px;padding:8px 10px;background:var(--card,#f8fafc);border:1px solid var(--line,#e2e8f0);border-radius:7px}
+#picTool .step-opt{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--t2);
+  padding-top:6px;border-top:1px dashed var(--line);
+}
+#picTool .step-opt label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--t2)}
+#picTool .mini-input{
+  padding:4px 8px;border:1px solid var(--line);border-radius:6px;
+  font-size:12px;background:var(--card);color:var(--t1);
+}
+#picTool .subcat-box{
+  display:none;margin-top:2px;padding:8px 10px;background:var(--bg);
+  border:1px solid var(--line);border-radius:8px;
+}
 #picTool .subcat-box.show{display:block}
-#picTool .subcat-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--t2,#475569);margin-bottom:6px;gap:8px}
+#picTool .subcat-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:6px;gap:8px}
 #picTool .subcat-list{display:flex;flex-wrap:wrap;gap:6px;max-height:110px;overflow-y:auto}
-#picTool .subcat-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;border:1px solid var(--border,#cbd5e1);background:var(--panel,#fff);font-size:12px;cursor:pointer;user-select:none}
-#picTool .subcat-chip:hover{border-color:var(--primary,#24507E)}
-#picTool .subcat-chip.checked{background:var(--primary-soft,#e0f2fe);border-color:var(--primary,#24507E);color:var(--primary,#1B3A5C);font-weight:600}
+#picTool .subcat-chip{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;
+  border:1px solid var(--line);background:var(--card);color:var(--t1);font-size:12px;cursor:pointer;user-select:none;transition:all .12s;
+}
+#picTool .subcat-chip:hover{border-color:var(--teal);color:var(--teal)}
+#picTool .subcat-chip.checked{background:var(--primary-soft);border-color:var(--teal);color:var(--teal);font-weight:600}
 
-/* 统计条 */
-#picTool .info-line{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}
-#picTool .stat-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:8px;font-size:13px;font-weight:500;line-height:1}
-#picTool .stat-pill b{font-size:16px;font-weight:800;margin-left:2px}
+/* 统计卡片条（统一工作台 KPI 规范） */
+#picTool .info-line{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 14px}
+@media(max-width:780px){#picTool .info-line{grid-template-columns:repeat(2,1fr)}}
+#picTool .stat-pill{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 14px;border-radius:var(--radius-card);font-size:12.5px;font-weight:500;
+  background:var(--bg);border:1px solid var(--line);color:var(--t2);
+}
+#picTool .stat-pill b{font-size:18px;font-weight:700;color:var(--t1);line-height:1.1}
+#picTool .stat-pill.is-primary b{color:var(--teal)}
+#picTool .stat-pill.is-ok b{color:#059669}
+#picTool .stat-pill.is-warn b{color:var(--warning)}
 
-/* 控制栏 */
+/* 控制栏与输入控件 */
 #picTool .control-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;align-items:center}
-#picTool input[type="text"],#picTool input[type="number"]{padding:7px 10px;border:1px solid var(--border,#bcc8dd);border-radius:6px;font-size:13.5px;background:var(--panel,#fff);color:var(--t1,#222)}
-#picTool select{padding:6px 8px;border:1px solid var(--border,#bcc8dd);border-radius:6px;font-size:13px;background:var(--panel,#fff);color:var(--t1,#222)}
-#picTool button{padding:7px 13px;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;transition:opacity .15s,transform .05s;display:inline-flex;align-items:center;gap:5px}
-#picTool button:hover:not(:disabled){opacity:.9}
+#picTool input[type="text"],#picTool input[type="number"],#picTool select{
+  padding:6px 9px;border:1px solid var(--line);border-radius:6px;
+  font-size:12.5px;background:var(--card);color:var(--t1);transition:border-color .15s;
+}
+#picTool input:focus,#picTool select:focus{outline:none;border-color:var(--teal)}
+#picTool button{
+  padding:6px 12px;border:1px solid transparent;border-radius:7px;cursor:pointer;
+  font-weight:600;font-size:12.5px;line-height:1.4;transition:all .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+}
+#picTool button:hover:not(:disabled){filter:brightness(.95)}
 #picTool button:active:not(:disabled){transform:scale(.98)}
-#picTool button:disabled{opacity:.5;cursor:not-allowed}
-#picTool .btn-orange{background:#f59e0b;color:#fff}
-#picTool .btn-red{background:#e53935;color:#fff}
-#picTool .btn-gray{background:#e2e8f0;color:#334155}
-#picTool .btn-blue{background:var(--primary,#1B3A5C);color:#fff}
-#picTool .btn-green{background:#16a34a;color:#fff}
-#picTool .btn-purple{background:#7c3aed;color:#fff}
+#picTool button:disabled{opacity:.45;cursor:not-allowed}
+#picTool .btn-blue{background:var(--teal);border-color:var(--teal);color:#fff}
+#picTool .btn-blue:hover:not(:disabled){background:var(--teal-hover);border-color:var(--teal-hover);filter:none}
+#picTool .btn-purple{background:var(--navy);border-color:var(--navy);color:#fff}
+#picTool .btn-purple:hover:not(:disabled){background:var(--navy-2);border-color:var(--navy-2);filter:none}
+#picTool .btn-green{background:#059669;border-color:#059669;color:#fff}
+#picTool .btn-green:hover:not(:disabled){background:#047857;border-color:#047857;filter:none}
+#picTool .btn-orange{background:var(--amber);border-color:var(--amber);color:#fff}
+#picTool .btn-red{background:var(--coral);border-color:var(--coral);color:#fff}
+#picTool .btn-gray{background:var(--card);border-color:var(--line);color:var(--t1)}
+#picTool .btn-gray:hover:not(:disabled){border-color:var(--teal);color:var(--teal);filter:none}
 #picTool .btn-sm{padding:4px 9px;font-size:12px}
 
 /* 进度条 */
-#picTool .progress-wrap{display:none;margin:10px 0;background:var(--panel,#fff);border:1px solid var(--border,#dce4f0);border-radius:8px;padding:10px 14px}
+#picTool .progress-wrap{
+  display:none;margin:10px 0 14px;background:var(--bg);
+  border:1px solid var(--line);border-radius:var(--radius-card);padding:10px 14px;
+}
 #picTool .progress-wrap.show{display:block}
-#picTool .progress-top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--t2,#475569);margin-bottom:6px}
-#picTool .progress-bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
-#picTool .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#2563eb,#16a34a);transition:width .15s}
+#picTool .progress-top{display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:6px}
+#picTool .progress-bar{height:7px;background:var(--line2);border-radius:999px;overflow:hidden}
+#picTool .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),#059669);transition:width .15s}
 
 /* 分组卡片 */
 #picTool .group-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
-#picTool .group-card{border:1px solid var(--border,#dce4f0);border-radius:9px;overflow:hidden;background:var(--panel,#fff)}
-#picTool .group-header{background:var(--card,#f7f9fc);padding:10px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;flex-wrap:wrap;border-bottom:1px solid transparent}
-#picTool .group-header.open{border-bottom-color:var(--line,#e2e8f0)}
-#picTool .group-header:hover{background:var(--primary-soft,#eef3fa)}
-#picTool .group-body{padding:10px 12px;display:none;overflow-x:auto}
+#picTool .group-card{
+  border:1px solid var(--line);border-radius:var(--radius-card);
+  overflow:hidden;background:var(--card);box-shadow:var(--card-shadow);
+}
+#picTool .group-header{
+  background:var(--bg);padding:10px 14px;display:flex;align-items:center;
+  gap:8px;cursor:pointer;flex-wrap:wrap;border-bottom:1px solid transparent;color:var(--t1);
+}
+#picTool .group-header.open{border-bottom-color:var(--line)}
+#picTool .group-header:hover{background:var(--primary-soft)}
+#picTool .group-body{padding:10px 12px;display:none;overflow-x:auto;background:var(--card)}
 #picTool .group-body.open{display:block}
-#picTool .shop-tag{font-size:12px;padding:3px 8px;border-radius:6px;background:#e0f2fe;color:#0369a1;font-weight:600;display:inline-flex;align-items:center;gap:4px}
-#picTool .shop-tag.missing{background:#fee2e2;color:#b91c1c}
-#picTool .shop-tag.fuzzy{background:#fef3c7;color:#b45309}
-#picTool .shop-tag.none{background:#f1f5f9;color:#64748b}
+#picTool .shop-tag{
+  font-size:11.5px;padding:2px 8px;border-radius:999px;
+  background:var(--primary-soft);color:var(--teal);border:1px solid var(--line);
+  font-weight:600;display:inline-flex;align-items:center;gap:4px;
+}
+#picTool .shop-tag.missing{background:var(--danger-soft);color:var(--danger);border-color:rgba(184,66,58,.28)}
+#picTool .shop-tag.fuzzy{background:var(--warning-soft);color:var(--warning);border-color:rgba(224,138,46,.28)}
+#picTool .shop-tag.none{background:var(--line2);color:var(--t2);border-color:var(--line)}
 
-/* 表格 */
+/* 表格（统一工作台浅底表头 + 水平细线） */
 #picTool table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:860px}
-#picTool th,#picTool td{border:1px solid var(--line,#EDF1F7);padding:6px 8px;text-align:left;white-space:nowrap;vertical-align:middle}
-#picTool th{background:var(--navy,#24507E);color:#fff;font-weight:600}
-#picTool .thumb-img{width:42px;height:42px;object-fit:contain;border-radius:4px;border:1px solid #e2e8f0;background:#fff;cursor:zoom-in;display:block}
-#picTool .dim-badge{font-size:11.5px;padding:2px 6px;border-radius:4px;background:#ecfdf5;color:#047857;font-family:monospace}
-#picTool .dim-badge.warn{background:#fef3c7;color:#b45309}
-#picTool .dim-badge.muted{background:#f1f5f9;color:#64748b}
-#picTool .fmt-tag{font-size:11px;padding:1px 5px;border-radius:4px;background:#ede9fe;color:#6d28d9;margin-left:4px}
-
-#picTool .tip-ok{background:#e6ffed;border:1px solid #8fd9a8;color:#137733;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;line-height:1.6}
-#picTool .tip-error{background:#ffeaea;border:1px solid #ffb4b4;color:#b42424;padding:8px 12px;border-radius:6px;font-size:12.5px;margin-bottom:10px}
-#picTool .main-warn-icon{color:#e53935;font-weight:bold}
+#picTool thead th{
+  background:var(--bg);color:var(--t2);font-weight:600;
+  padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;
+}
+#picTool tbody td{
+  border-bottom:1px solid var(--line2);padding:7px 9px;
+  text-align:left;white-space:nowrap;vertical-align:middle;color:var(--t1);
+}
+#picTool tbody tr:hover{background:var(--bg)}
+#picTool .thumb-img{
+  width:42px;height:42px;object-fit:contain;border-radius:6px;
+  border:1px solid var(--line);background:#fff;cursor:zoom-in;display:block;
+}
+#picTool .dim-badge{
+  font-size:11.5px;padding:2px 6px;border-radius:4px;
+  background:rgba(5,150,105,.12);color:#059669;font-family:ui-monospace,Consolas,monospace;
+}
+#picTool .dim-badge.warn{background:var(--warning-soft);color:var(--warning)}
+#picTool .dim-badge.muted{background:var(--line2);color:var(--t2)}
+#picTool .fmt-tag{
+  font-size:11px;padding:1px 6px;border-radius:999px;
+  background:var(--primary-soft);color:var(--teal);margin-left:5px;font-weight:600;
+}
 
 /* 日志 */
-#picTool .log-box{background:#0f172a;color:#86efac;padding:12px;border-radius:8px;height:180px;overflow:auto;font-family:Consolas,Menlo,monospace;font-size:12.5px;margin-top:14px;line-height:1.55;white-space:pre-wrap}
+#picTool .log-box{
+  background:#0f172a;color:#86efac;padding:12px 14px;
+  border-radius:var(--radius-card);border:1px solid var(--line);
+  height:180px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;
+  font-size:12px;margin-top:14px;line-height:1.55;white-space:pre-wrap;
+}
 
 /* 大图预览弹窗 */
 #picPreviewModal{position:fixed;inset:0;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
 #picPreviewModal.show{display:flex}
-#picPreviewModal .pm-box{background:#fff;border-radius:10px;padding:14px;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-#picPreviewModal img{max-width:82vw;max-height:76vh;object-fit:contain;background:#f8fafc;border-radius:6px}
-#picPreviewModal .pm-cap{font-size:13px;color:#334155;display:flex;justify-content:space-between;align-items:center;gap:12px}
-</style>
+#picPreviewModal .pm-box{
+  background:var(--card);color:var(--t1);border:1px solid var(--line);
+  border-radius:var(--radius-card);padding:14px;max-width:90vw;max-height:90vh;
+  display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35);
+}
+#picPreviewModal img{max-width:82vw;max-height:76vh;object-fit:contain;background:var(--bg);border-radius:6px}
+#picPreviewModal .pm-cap{font-size:13px;color:var(--t1);display:flex;justify-content:space-between;align-items:center;gap:12px}
 
+/* 双暗黑主题高对比度细节补充 */
+:root[data-dark="true"] #picTool .step-num{color:#070B14}
+:root[data-dark="true"] #picTool .btn-purple{background:var(--teal);border-color:var(--teal);color:#070B14;font-weight:700}
+:root[data-dark="true"] #picTool .step-status.ok{background:rgba(16,185,129,.16);color:#6EE7B7;border-color:rgba(16,185,129,.35)}
+:root[data-dark="true"] #picTool .dim-badge{background:rgba(16,185,129,.16);color:#6EE7B7}
+:root[data-dark="true"] #picTool .stat-pill.is-ok b{color:#6EE7B7}
+:root[data-dark="true"] #picTool .tip-ok{background:var(--primary-soft) !important;border-color:var(--line) !important;color:var(--t1) !important}
+:root[data-dark="true"] #picTool .subcat-chip{background:var(--card);color:var(--t1);border-color:var(--line)}
+:root[data-dark="true"] #picTool .subcat-chip.checked{background:var(--primary-soft);color:var(--teal);border-color:var(--teal)}
+</style>
 </head>
 <body>
-<div style="max-width:1460px;margin:0 auto;padding:14px 20px">
 <section class="view" id="viewPicMultiV2">
   <div id="picTool">
     <div class="tool-head">
-      <div class="th-logo" style="width:32px;height:32px;border-radius:8px;background:#ff9900;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
       <h1>批量上传图片2.0</h1>
       <span class="th-badge">2.0 自动化融合版</span>
-      <span class="th-sub">三列表自动找图 · 沿用原关键词命名 · 白底转JPG · 按店铺分包直写紫鸟目录</span>
-      <a id="openStandaloneBtn" href="pic-multi-v2.html" target="_blank" style="display:none;margin-left:auto;color:#fff;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:6px;font-size:12px;text-decoration:none;white-space:nowrap">↗ 独立窗口打开</a>
+      <span class="th-sub">三列表自动找图 · 沿用原关键词命名 · 白底转JPG · 按店铺分包直写目录</span>
+      <a id="openStandaloneBtn" class="btn-standalone" href="pic-multi-v2.html" target="_blank">↗ 独立窗口打开</a>
     </div>
 
+    <div class="page active" id="page-multi">
     <div class="page-card">
       <div class="tip-ok">
         💡 <strong>三步跑完（零安装、发链接即用）</strong>：① 导入「SKU｜店铺文件夹｜ASIN」表格 → ② 连接共享盘源图目录一键自动找图 → ③ 连接桌面紫鸟 <code>Super Browser</code> 目录，一键按店铺打包并直接写入对应店铺文件夹。
@@ -204,10 +339,10 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-se
 
       <!-- 统计与状态条 -->
       <div class="info-line">
-        <span class="stat-pill" style="background:#f0f5ff;border:1px solid #c9d8f7;color:#1B3A5C;">🖼️ 已载入图片：<b id="multiImgCount">0</b> 张</span>
-        <span class="stat-pill" style="background:#f5f0ff;border:1px solid #ddc9f7;color:#5b21b6;">📁 SKU 分组：<b id="groupCount">0</b> 个</span>
-        <span class="stat-pill" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;">🏪 涉及店铺：<b id="shopCount">0</b> 个</span>
-        <span class="stat-pill" style="background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;">⚠️ 待处理异常：<b id="warnCount">0</b> 个</span>
+        <span class="stat-pill is-primary"><span>🖼️ 已载入图片</span><span><b id="multiImgCount">0</b> 张</span></span>
+        <span class="stat-pill"><span>📁 SKU 分组</span><span><b id="groupCount">0</b> 个</span></span>
+        <span class="stat-pill is-ok"><span>🏪 涉及店铺</span><span><b id="shopCount">0</b> 个</span></span>
+        <span class="stat-pill is-warn"><span>⚠️ 待处理异常</span><span><b id="warnCount">0</b> 个</span></span>
       </div>
 
       <!-- 全局控制栏 -->
@@ -241,11 +376,11 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-se
 
       <!-- 运行日志 -->
       <div class="log-box" id="multiLog"></div>
-      <div style="text-align:center;margin-top:12px;color:var(--t3,#666);font-size:12.5px">批量传图片 2.0 · 纯本地浏览器运行，所有图片不上传任何服务器 · 命名规则沿用原工作台关键词识别</div>
+      <div style="text-align:center;margin-top:12px;color:var(--t3);font-size:12px">批量传图片 2.0 · 纯本地浏览器运行，所有图片不上传任何服务器 · 命名规则沿用原工作台关键词识别</div>
+    </div>
     </div>
   </div>
 </section>
-</div>
 
 <!-- 大图预览弹窗 -->
 <div id="picPreviewModal">
@@ -1475,17 +1610,20 @@ function renderGroups(){
       <div class="group-body ${g.collapsed?'':'open'}" data-id="${escHtml(g.id)}">
         ${hasWarn ? `<div class="tip-error">⚠️ ${escHtml(warnReasons.join(' ｜ '))} — 请核对后再打包</div>` : ''}
         <table>
-          <tr>
-            <th style="width:56px">预览</th>
-            <th>原始文件名</th>
-            <th>像素尺寸</th>
-            <th>ASIN</th>
-            <th>自动类型</th>
-            <th>手动类型</th>
-            <th>映射后文件名</th>
-            <th>备注</th>
-            <th>操作</th>
-          </tr>
+          <thead>
+            <tr>
+              <th style="width:56px">预览</th>
+              <th>原始文件名</th>
+              <th>像素尺寸</th>
+              <th>ASIN</th>
+              <th>自动类型</th>
+              <th>手动类型</th>
+              <th>映射后文件名</th>
+              <th>备注</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
           ${g.images.map((img, idx)=>{
             const outExt = getTargetExt(img.origName);
             const mapName = img.asin && img.manualType ? `${img.asin.trim()}.${img.manualType}.${outExt}` : '';
@@ -1516,6 +1654,7 @@ function renderGroups(){
               <td><button class="btn-gray btn-sm delImgBtn" data-id="${escHtml(g.id)}" data-idx="${idx}">删除</button></td>
             </tr>`;
           }).join('')}
+          </tbody>
         </table>
       </div>
     `;
