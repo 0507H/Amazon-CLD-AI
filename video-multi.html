@@ -1,0 +1,3506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>批量传视频 · 创乐岛运营工具合集</title>
+
+  <!-- 1. 工具局部样式与兜底变量（必须在 ../../theme.css 之前，确保 10 套皮肤最高优先级） -->
+  <style>
+    :root {
+      --navy: #0E3A57; --navy-2: #15496B; --teal: #1BA3B8; --teal-hover: #148698;
+      --coral: #B8423A; --amber: #E08A2E;
+      --bg: #F2F7FA; --card: #FFFFFF; --line: #E3E8ED; --line2: #EEF1F4;
+      --t1: #12212E; --t2: #64748B; --t3: #8797A6;
+      --primary: #1BA3B8; --primary-hover: #148698; --primary-soft: #E7F3F7;
+      --danger: #B8423A; --danger-soft: #FBEDEA;
+      --warning: #E08A2E; --warning-soft: #FCF2E2;
+      --success: #059669; --success-soft: rgba(5, 150, 105, 0.12);
+      --radius-card: 10px;
+      --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --page-pad: 18px 24px 36px;
+    }
+    :root[data-dark="true"] {
+      --success: #34D399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--t1);
+      font-size: 13px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 12px;
+      background: var(--line2);
+      color: var(--t1);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+        /* 团队工作台独立顶栏与主容器样式 */
+    .topbar.tool-hero-bar {
+      background: var(--card); color: var(--t1);
+      border-bottom: 1px solid var(--line);
+      height: 52px; padding: 0 24px;
+      display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .topbar.tool-hero-bar .brand-title { font-size: 15.5px; font-weight: 600; color: var(--t1); white-space: nowrap; }
+    .topbar.tool-hero-bar .brand-sub { font-size: 12px; color: var(--t3); font-weight: 400; }
+    .page-body { max-width: 100%; margin: 0; padding: var(--page-pad); }
+    /* 顶栏内容 */
+    .topbar .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar .brand-inline { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .topbar .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pill-tag {
+      background: var(--primary-soft); color: var(--teal); border: 1px solid var(--line);
+      font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+    }
+
+    /* 通用按钮 */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--line); background: var(--card); color: var(--t1);
+      cursor: pointer; transition: all .15s; white-space: nowrap; line-height: 1.4;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); }
+    .btn:active:not(:disabled) { transform: scale(.98); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-xs { padding: 2px 7px; font-size: 11.5px; border-radius: 5px; }
+    .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--teal-hover); border-color: var(--teal-hover); color: #fff; }
+    .btn-navy { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .btn-navy:hover:not(:disabled) { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { filter: brightness(.92); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #fff; }
+    .btn-warning:hover:not(:disabled) { filter: brightness(.92); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { filter: brightness(.92); color: #fff; }
+    .btn-danger-soft { background: var(--danger-soft); border-color: rgba(184, 66, 58, .35); color: var(--danger); }
+    .btn-danger-soft:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    :root[data-dark="true"] .btn-navy { background: var(--teal); border-color: var(--teal); color: #070B14; }
+    :root[data-dark="true"] .btn-primary,
+    :root[data-dark="true"] .btn-success { color: #070B14; }
+
+    /* 表单控件 */
+    input[type="text"], input[type="number"], select, textarea {
+      padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px;
+      font-size: 12.5px; background: var(--card); color: var(--t1); transition: border-color .15s;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); }
+    .mini-input { padding: 4px 8px; font-size: 12px; }
+
+    /* 顶部提示条与风险预警条 */
+    .tip-banner {
+      background: var(--primary-soft); border: 1px solid var(--line); color: var(--t1);
+      padding: 10px 14px; border-radius: var(--radius-card); font-size: 12.5px; margin-bottom: 14px; line-height: 1.6;
+    }
+    .tip-banner strong { color: var(--teal); }
+    .risk-banner {
+      display: none; background: var(--danger-soft); border: 1.5px solid var(--danger);
+      color: var(--danger); padding: 12px 15px; border-radius: var(--radius-card);
+      margin-bottom: 14px; font-size: 12.5px; line-height: 1.6;
+    }
+    .risk-banner.show { display: block; }
+    .risk-banner-title { font-weight: 700; font-size: 13.5px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .risk-list { list-style: none; display: flex; flex-direction: column; gap: 4px; max-height: 140px; overflow-y: auto; }
+    .risk-list li { padding: 4px 8px; background: var(--card); border: 1px solid rgba(184, 66, 58, .28); border-radius: 6px; color: var(--t1); }
+    .risk-list li strong { color: var(--danger); }
+
+    /* 三步工作流卡片 */
+    .flow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 1060px) { .flow-grid { grid-template-columns: 1fr; } }
+    .step-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-title { font-size: 13.5px; font-weight: 600; color: var(--t1); display: flex; align-items: center; gap: 7px; }
+    .step-num {
+      width: 21px; height: 21px; border-radius: 50%; background: var(--teal); color: #fff;
+      font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    }
+    :root[data-dark="true"] .step-num { color: #070B14; }
+    .step-status {
+      font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+      background: var(--line2); color: var(--t2); border: 1px solid var(--line); white-space: nowrap;
+      max-width: 185px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .step-status.ok { background: var(--success-soft); color: var(--success); border-color: rgba(5, 150, 105, .3); font-weight: 600; }
+    .step-status.warn { background: var(--warning-soft); color: var(--warning); border-color: rgba(224, 138, 46, .32); font-weight: 600; }
+    .step-desc { font-size: 12px; color: var(--t2); line-height: 1.55; }
+    .step-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .step-opt {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--t2);
+      padding-top: 7px; border-top: 1px dashed var(--line);
+    }
+    .step-opt label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--t2); }
+
+    /* 子目录勾选区 */
+    .subcat-box {
+      display: none; padding: 8px 10px; background: var(--bg);
+      border: 1px solid var(--line); border-radius: 8px;
+    }
+    .subcat-box.show { display: block; }
+    .subcat-head {
+      display: flex; align-items: center; justify-content: space-between; font-size: 11.5px;
+      color: var(--t2); margin-bottom: 6px; gap: 8px; flex-wrap: wrap;
+    }
+    .subcat-ops { display: flex; gap: 8px; align-items: center; }
+    .subcat-ops a { color: var(--teal); text-decoration: none; font-weight: 600; cursor: pointer; }
+    .subcat-ops a:hover { text-decoration: underline; }
+    .subcat-ops a.danger-link { color: var(--danger); }
+    .subcat-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 112px; overflow-y: auto; }
+    .subcat-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--line); background: var(--card); color: var(--t1);
+      font-size: 11.5px; cursor: pointer; user-select: none; transition: all .12s;
+    }
+    .subcat-chip:hover { border-color: var(--teal); color: var(--teal); }
+    .subcat-chip.checked { background: var(--primary-soft); border-color: var(--teal); color: var(--teal); font-weight: 600; }
+
+    /* KPI 统计条 */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow); padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .kpi-meta { display: flex; flex-direction: column; gap: 2px; }
+    .kpi-label { font-size: 12px; color: var(--t2); font-weight: 500; }
+    .kpi-sub { font-size: 11px; color: var(--t3); }
+    .kpi-val { font-size: 22px; font-weight: 700; color: var(--t1); line-height: 1.1; }
+    .kpi-card.is-primary .kpi-val { color: var(--teal); }
+    .kpi-card.is-ok .kpi-val { color: var(--success); }
+    .kpi-card.is-warn .kpi-val { color: var(--warning); }
+    .kpi-card.is-danger .kpi-val { color: var(--danger); }
+
+    /* 未匹配清单专属面板 */
+    .unmatched-card {
+      display: none; background: var(--card); border: 1.5px solid var(--warning);
+      border-radius: var(--radius-card); box-shadow: var(--card-shadow);
+      margin-bottom: 14px; overflow: hidden;
+    }
+    .unmatched-card.show { display: block; }
+    .unmatched-head {
+      background: var(--warning-soft); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      border-bottom: 1px solid rgba(224, 138, 46, .28);
+    }
+    .unmatched-title { font-weight: 700; font-size: 13px; color: var(--warning); display: flex; align-items: center; gap: 7px; }
+    .unmatched-body { max-height: 240px; overflow: auto; }
+    .unmatched-body.collapsed { display: none; }
+
+    /* 进度条 */
+    .progress-wrap {
+      display: none; margin-bottom: 14px; background: var(--card);
+      border: 1px solid var(--line); border-radius: var(--radius-card); padding: 10px 14px;
+      box-shadow: var(--card-shadow);
+    }
+    .progress-wrap.show { display: block; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--t2); margin-bottom: 6px; gap: 10px; }
+    .progress-bar { height: 7px; background: var(--line2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--success)); transition: width .12s; }
+
+    /* Tab 栏与全局控制栏 */
+    .toolbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .tab-group {
+      display: inline-flex; gap: 5px; padding: 4px;
+      background: var(--line2); border: 1px solid var(--line); border-radius: 9px;
+    }
+    .tab-btn {
+      padding: 6px 14px; border-radius: 7px; border: none; background: transparent;
+      font-size: 12.5px; font-weight: 600; color: var(--t2); cursor: pointer; transition: all .15s;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .tab-btn.active {
+      background: var(--card); color: var(--teal);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .control-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card);
+      padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--card-shadow);
+    }
+
+    /* 店铺分包卡片 & 表格 */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .shop-bucket {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow); margin-bottom: 14px; overflow: hidden;
+    }
+    .shop-bucket-head {
+      background: var(--bg); padding: 10px 14px; display: flex; align-items: center; gap: 8px;
+      flex-wrap: wrap; border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .shop-bucket-head:hover { background: var(--primary-soft); }
+    .shop-bucket-body { overflow-x: auto; }
+    .shop-bucket-body.collapsed { display: none; }
+
+    .batch-divider {
+      background: var(--primary-soft); color: var(--t1); padding: 6px 14px;
+      font-size: 12px; font-weight: 600; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .batch-divider:first-child { border-top: none; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead th {
+      background: var(--bg); color: var(--t2); font-weight: 600;
+      padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap;
+    }
+    tbody td {
+      border-bottom: 1px solid var(--line2); padding: 7px 10px;
+      vertical-align: middle; color: var(--t1);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg); }
+    tbody tr.row-risk { background: var(--danger-soft); }
+    tbody tr.row-unchecked { opacity: .52; }
+
+    /* 徽章 */
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--teal); border: 1px solid var(--line); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger  { background: var(--danger-soft);  color: var(--danger); border: 1px solid rgba(184, 66, 58, .3); }
+    .badge-muted   { background: var(--line2); color: var(--t2); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; }
+
+    /* 粘贴助手卡片 */
+    .paste-toolbar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card);
+      padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--card-shadow);
+    }
+    .paste-batch-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow); margin-bottom: 14px; overflow: hidden;
+    }
+    .paste-batch-head {
+      background: var(--bg); padding: 10px 14px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .paste-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr));
+      gap: 10px; padding: 12px;
+    }
+    @media (max-width: 520px) { .paste-grid { grid-template-columns: 1fr; } }
+    .paste-item {
+      border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+      background: var(--bg); display: flex; flex-direction: column; gap: 8px; transition: opacity .15s, border-color .15s;
+    }
+    .paste-item.done { opacity: .55; border-style: dashed; }
+    .paste-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .paste-idx {
+      width: 22px; height: 22px; border-radius: 6px; background: var(--teal); color: #fff;
+      font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    }
+    :root[data-dark="true"] .paste-idx { color: #070B14; }
+    .paste-file {
+      font-size: 12px; font-weight: 600; color: var(--t1); overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    }
+    .paste-row { display: flex; align-items: center; gap: 6px; }
+    .paste-label { font-size: 11.5px; color: var(--t2); width: 42px; flex: none; font-weight: 600; }
+    .paste-asin-box {
+      flex: 1; font-size: 12px; padding: 4px 8px; border-radius: 6px;
+      background: var(--card); border: 1px solid var(--line); color: var(--t1);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .title-input-wrap { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .title-input { width: 100%; font-size: 12px; padding: 5px 8px; }
+    .title-input.over { border-color: var(--danger); background: var(--danger-soft); }
+    .title-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--t3); }
+    .title-meta .over-cnt { color: var(--danger); font-weight: 700; }
+
+    /* 空状态 */
+    .empty-state {
+      background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius-card);
+      padding: 36px 20px; text-align: center; color: var(--t2);
+    }
+    .empty-state h3 { font-size: 14px; color: var(--t1); margin-bottom: 6px; }
+
+    /* 运行日志 */
+    .log-box {
+      background: #0f172a; color: #86efac; padding: 12px 14px;
+      border-radius: var(--radius-card); border: 1px solid var(--line);
+      height: 168px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 12px; margin-top: 14px; line-height: 1.55; white-space: pre-wrap;
+    }
+
+    /* 视频预览弹窗 */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, .72);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-box {
+      background: var(--card); color: var(--t1); border: 1px solid var(--line);
+      border-radius: var(--radius-card); padding: 14px 16px; max-width: 860px; width: 92vw;
+      max-height: 90vh; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-box video { width: 100%; max-height: 70vh; border-radius: 6px; background: #000; }
+  </style>
+
+  <!-- 2. 引入工作台统一 10 套主题样式、跨 iframe 实时同步与全站共享 AI 底座 -->
+</head>
+<body>
+  <!-- 统一 52px 顶栏 -->
+  <header class="topbar tool-hero-bar">
+    <div class="brand">
+      <div class="brand-inline">
+        <div class="brand-title">批量传视频</div>
+        <span class="pill-tag">ZIP 流式防崩 · AI 标题助手</span>
+        <div class="brand-sub">共享盘极速找视频 · 多店铺防关联隔离 · 15个/1.9GB 自动拆包 · 紫鸟直写</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" id="btnAiConfigTop" title="配置工作台全站共享 AI 模型">🤖 <span id="aiModelBadge">AI 配置</span></button>
+      <a class="btn btn-sm" id="openStandaloneBtn" href="index.html" target="_blank" style="display:none">↗ 独立窗口</a>
+    </div>
+  </header>
+
+  <main class="page-body">
+    <div class="tip-banner">
+      💡 <strong>全本地极速流程</strong>：① 直接导入或拖入原始商品导出表（自动清洗仅提取 <code>SKU</code> / <code>Asin</code> / <code>店铺/站点</code> / <code>商品标题</code>）→ ② 连接共享盘极速找视频（本机索引秒查 + 缺漏定向补扫）→ ③ 严格按店铺自动分批（≤15 个且 ≤1.9GB）<strong>直写纯视频批次文件夹</strong>（亚马逊后台直接 <code>Ctrl+A</code> 全选上传，免解压）→ ④ 切到「粘贴助手」用 AI 一键生成 ≤60 字符英文标题逐条粘贴。
+      <span id="fsApiWarn" style="display:none;color:var(--warning);font-weight:700"> ⚠️ 当前浏览器不支持本地目录直连 API，请使用 Chrome 或 Edge 打开。</span>
+    </div>
+
+    <!-- 跨店同源视频红字强预警横幅 -->
+    <div class="risk-banner" id="crossShopBanner">
+      <div class="risk-banner-title">🚨 多店铺防关联强预警：检测到同一个源视频被同时分配给多个不同店铺！</div>
+      <div style="margin-bottom:6px;font-size:12px">请人工核实以下视频是否为同品牌授权，否则存在亚马逊关联风险（可在下方表格中取消勾选不需要的店铺副本以去重）：</div>
+      <ul class="risk-list" id="crossShopList"></ul>
+    </div>
+
+    <!-- 店铺与亚马逊Brand不一致确认面板（仅在不一致时自动显示） -->
+    <div class="unmatched-card" id="brandMismatchCard" style="border-color:var(--teal)">
+      <div class="unmatched-head" style="background:var(--primary-soft);border-bottom-color:var(--line)">
+        <div class="unmatched-title" style="color:var(--teal)">
+          <span>🏷️ 检测到店铺名称与「亚马逊Brand」不一致（<span id="brandMismatchCnt">0</span> 组），请确认归属名称</span>
+        </div>
+        <span style="font-size:12px;color:var(--t2)">一致的店铺已自动忽略，无需处理</span>
+      </div>
+      <div class="unmatched-body" id="brandMismatchBody" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <!-- 三步工作流卡片 -->
+    <div class="flow-grid">
+      <!-- 步骤 1：直接导入商品导出表（自动清洗仅提取 4 字段） -->
+      <div class="step-card" id="step1DropZone">
+        <div class="step-head">
+          <div class="step-title"><span class="step-num">1</span>导入商品导出表（自动清洗 4 字段）</div>
+          <span class="step-status" id="tableStatus">未导入</span>
+        </div>
+        <div class="step-desc">直接导入或拖入原始商品导出表，严格仅提取 <code>SKU</code>、<code>Asin</code>、<code>店铺/站点</code>（自动去前缀与站点）、<code>商品标题</code> 及辅助 <code>亚马逊brand</code>。</div>
+        <div class="step-actions">
+          <button class="btn btn-primary" id="importTableBtn">📥 导入商品表 (.xlsx/.csv)</button>
+          <button class="btn btn-sm" id="toggleColMapBtn" style="display:none" title="查看或手动微调识别到的列">⚙️ 调整列映射</button>
+          <input type="file" id="importTableInput" accept=".xlsx,.xls,.xlsm,.csv" style="display:none" />
+        </div>
+        <div class="subcat-box" id="colMapBox">
+          <div class="subcat-head">
+            <span>🔧 自动提取的字段列映射（修改后立即重新清洗）</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px">
+            <label style="display:flex;align-items:center;gap:4px">SKU：<select id="mapSkuSel" class="mini-input" style="flex:1;min-width:0"></select></label>
+            <label style="display:flex;align-items:center;gap:4px">Asin：<select id="mapAsinSel" class="mini-input" style="flex:1;min-width:0"></select></label>
+            <label style="display:flex;align-items:center;gap:4px">店铺/站点：<select id="mapShopSel" class="mini-input" style="flex:1;min-width:0"></select></label>
+            <label style="display:flex;align-items:center;gap:4px">商品标题：<select id="mapTitleSel" class="mini-input" style="flex:1;min-width:0"></select></label>
+            <label style="display:flex;align-items:center;gap:4px;grid-column:span 2">亚马逊brand(辅助)：<select id="mapBrandSel" class="mini-input" style="flex:1;min-width:0"></select></label>
+          </div>
+        </div>
+        <div class="step-opt">
+          <span id="tableSummary">尚未导入商品表，点击上方按钮或直接把表格拖到此卡片</span>
+        </div>
+      </div>
+
+      <!-- 步骤 2：连接共享盘并极速扫描 -->
+      <div class="step-card">
+        <div class="step-head">
+          <div class="step-title"><span class="step-num">2</span>连接共享盘源视频目录</div>
+          <span class="step-status" id="srcDirStatus">未连接</span>
+        </div>
+        <div class="step-desc">选择任意顶层视频目录（如 <code>申娟</code> / <code>2026</code>），自动列出下级子目录按月份倒序勾选；仅比对目录名与 <code>.mp4/.mov</code> 文件名，10 路并发命中即停。</div>
+        <div class="step-actions">
+          <button class="btn btn-primary" id="pickSrcDirBtn">📂 选择源视频目录</button>
+          <button class="btn" id="restoreSrcDirBtn" style="display:none">🔄 恢复上次目录</button>
+          <button class="btn btn-success" id="autoScanBtn" disabled>🔍 极速找视频</button>
+          <button class="btn btn-warning" id="rescanMissBtn" style="display:none" title="勾选更多旧月份后，仅针对当前未匹配的 SKU 定向补扫">🔄 仅补扫未匹配</button>
+          <button class="btn btn-danger btn-sm" id="stopScanBtn" style="display:none">⏹ 停止</button>
+        </div>
+        <div class="subcat-box" id="subcatBox">
+          <div class="subcat-head">
+            <span>🎯 勾选待扫子目录（按月份/名称倒序）</span>
+            <span class="subcat-ops">
+              <a id="subcatRecentBtn">最新2个</a>
+              <a id="subcatAllBtn">全选</a>
+              <a id="subcatInvertBtn">反选</a>
+              <a id="subcatNoneBtn" class="danger-link">清空</a>
+            </span>
+          </div>
+          <div class="subcat-list" id="subcatList"></div>
+        </div>
+        <div class="step-opt" id="indexBar" style="justify-content:space-between">
+          <span id="indexStatusText" title="索引仅存您本机浏览器 IndexedDB（仅含路径/文件名，绝不上云）">⚡ 本地目录索引：未连接源目录</span>
+          <span style="display:inline-flex;gap:6px">
+            <button class="btn btn-xs" id="buildIndexBtn" disabled title="一次性扫描勾选目录并建立本地索引，后续查视频秒出结果">⚡ 建本地索引</button>
+            <button class="btn btn-xs btn-danger-soft" id="clearIndexBtn" style="display:none" title="立即彻底删除当前目录的本机索引缓存">🗑️ 清空索引</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- 步骤 3：输出目录与打包设置 -->
+      <div class="step-card">
+        <div class="step-head">
+          <div class="step-title"><span class="step-num">3</span>选择输出目录与分包规则</div>
+          <span class="step-status" id="destDirStatus">未连接</span>
+        </div>
+        <div class="step-desc">推荐直接输出<strong>纯视频批次文件夹</strong>（按店铺自动建 <code>店铺_批次01/</code>，每批 ≤15 个且 ≤1.9GB，亚马逊后台 <code>Ctrl+A</code> 全选即传，免解压），也保留 ZIP 打包备选。</div>
+        <div class="step-actions">
+          <button class="btn btn-navy" id="pickDestDirBtn">🟣 选择输出目录</button>
+          <button class="btn" id="restoreDestDirBtn" style="display:none">🔄 恢复上次目录</button>
+        </div>
+        <div class="step-opt">
+          <label><input type="radio" name="destMode" id="destModeDirect" value="direct" checked /> 直接写入所选目录</label>
+          <label><input type="radio" name="destMode" id="destModeByShop" value="byShop" /> 按店铺自动分投</label>
+        </div>
+        <div class="step-opt" id="subPathRow" style="display:none">
+          <label style="width:100%">店铺内子路径（选填）：<input type="text" id="destSubPathInput" class="mini-input" placeholder="留空放店铺根目录，如 02产品视频/批量上传" style="flex:1;min-width:170px" /></label>
+        </div>
+        <div class="step-opt">
+          <label><input type="radio" name="nameMode" id="nameModeAsinSku" value="asin" checked /> 包内命名：<code>ASIN.mp4</code></label>
+          <label><input type="radio" name="nameMode" id="nameModeOrig" value="orig" /> 保留原文件名</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 顶部 4 项 KPI 统计 -->
+    <div class="kpi-grid">
+      <div class="kpi-card is-primary">
+        <div class="kpi-meta">
+          <div class="kpi-label">📋 总 SKU 数</div>
+          <div class="kpi-sub" id="kpiTotalSub">0 条店铺任务</div>
+        </div>
+        <div class="kpi-val" id="kpiTotalSku">0</div>
+      </div>
+      <div class="kpi-card is-ok">
+        <div class="kpi-meta">
+          <div class="kpi-label">🎬 已匹配 SKU</div>
+          <div class="kpi-sub" id="kpiMatchedSub">0 个视频 · 0 个 ZIP 批次</div>
+        </div>
+        <div class="kpi-val" id="kpiMatchedSku">0</div>
+      </div>
+      <div class="kpi-card is-warn">
+        <div class="kpi-meta">
+          <div class="kpi-label">🔎 未匹配（无视频）</div>
+          <div class="kpi-sub" id="kpiUnmatchedSub">可勾选旧月份定向补扫</div>
+        </div>
+        <div class="kpi-val" id="kpiUnmatchedSku">0</div>
+      </div>
+      <div class="kpi-card is-danger">
+        <div class="kpi-meta">
+          <div class="kpi-label">⚠️ 合规与风控异常</div>
+          <div class="kpi-sub" id="kpiAnomalySub">含跨店同源 / 超限 / 低分辨率</div>
+        </div>
+        <div class="kpi-val" id="kpiAnomaly">0</div>
+      </div>
+    </div>
+
+    <!-- 未匹配 SKU 醒目清单 -->
+    <div class="unmatched-card" id="unmatchedCard">
+      <div class="unmatched-head">
+        <div class="unmatched-title">
+          <span>⚠️ 未匹配（无视频）SKU 清单（<span id="unmatchedCountBadge">0</span> 条任务）</span>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="copyUnmatchedBtn">📋 一键复制未匹配 SKU</button>
+          <button class="btn btn-warning btn-sm" id="rescanMissInlineBtn">🔄 仅补扫未匹配 SKU</button>
+          <button class="btn btn-sm" id="toggleUnmatchedBtn">收起</button>
+        </div>
+      </div>
+      <div class="unmatched-body" id="unmatchedBody">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>店铺文件夹</th>
+              <th>ASIN</th>
+              <th>产品名称/备注</th>
+              <th>状态说明</th>
+            </tr>
+          </thead>
+          <tbody id="unmatchedTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 进度条 -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-top">
+        <span id="progressText">准备中...</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <!-- 视图切换 Tab & 主操作栏 -->
+    <div class="toolbar-row">
+      <div class="tab-group">
+        <button class="tab-btn active" data-tab="videos">🎬 视频核对与自动分包</button>
+        <button class="tab-btn" data-tab="paste">📋 亚马逊后台粘贴助手 + AI 标题</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-navy" id="writeFolderBtn" title="推荐：直接按店铺/批次建文件夹写入纯 .mp4/.mov 视频，亚马逊后台 Ctrl+A 全选上传，免打包免解压">🚀 直写批次视频文件夹（免解压）</button>
+        <button class="btn" id="writeZipBtn" title="备选：无压缩 STORE 流式分块直写 ZIP 到输出目录">📦 直写 ZIP</button>
+        <button class="btn" id="downloadZipBtn" title="兜底：零拷贝 Blob 打包下载各店铺批次 ZIP">⬇️ 下载 ZIP</button>
+        <button class="btn" id="exportReportBtn">📄 导出对照报告 (.xlsx)</button>
+        <button class="btn btn-danger-soft" id="clearAllBtn">🧹 清空结果</button>
+      </div>
+    </div>
+
+    <!-- Tab 1：视频核对与分包视图 -->
+    <section class="tab-panel active" id="panel-videos">
+      <div class="control-bar">
+        <input type="text" id="searchInput" placeholder="搜索 SKU / 店铺 / ASIN / 文件名" style="width:220px" />
+        <select id="filterShopSel" title="按店铺筛选">
+          <option value="">全部店铺</option>
+        </select>
+        <select id="filterIssueSel" title="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="anomaly">仅看合规/风控异常</option>
+          <option value="cross">仅看跨店同源视频</option>
+        </select>
+        <button class="btn btn-sm" id="expandAllBtn">全部展开</button>
+        <button class="btn btn-sm" id="collapseAllBtn">全部折叠</button>
+        <div style="flex:1"></div>
+        <span id="batchSummaryHint" style="font-size:12px;color:var(--t2)">单包严守 ≤15 个视频且 ≤1.9 GB</span>
+      </div>
+      <div id="bucketContainer">
+        <div class="empty-state">
+          <h3>尚未载入视频任务</h3>
+          <p>请先在步骤①导入 SKU/店铺/ASIN 表格，并在步骤②连接共享盘源视频目录点击「极速找视频」。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2：亚马逊后台粘贴助手 + AI 标题 -->
+    <section class="tab-panel" id="panel-paste">
+      <div class="paste-toolbar">
+        <select id="pasteShopSel" title="按店铺筛选粘贴卡片">
+          <option value="">全部店铺批次</option>
+        </select>
+        <label style="font-size:12px;color:var(--t2);display:inline-flex;align-items:center;gap:5px">
+          多 ASIN 分隔符：
+          <select id="asinSepSel">
+            <option value=", ">英文逗号 (, )</option>
+            <option value="\n">换行符</option>
+            <option value=" ">空格</option>
+          </select>
+        </label>
+        <div style="flex:1"></div>
+        <button class="btn btn-primary" id="aiGenEmptyBtn" title="使用全站共享 AI 为尚未填写或超 60 字的条目批量生成英文标题">✨ AI 一键生成空标题 (≤60字)</button>
+        <button class="btn" id="aiGenAllBtn" title="全部重新用 AI 生成 ≤60 字英文标题">🔄 AI 全部重生成</button>
+        <button class="btn btn-danger btn-sm" id="aiStopBtn" style="display:none">⏹ 停止生成</button>
+      </div>
+      <div id="pasteContainer">
+        <div class="empty-state">
+          <h3>暂无可粘贴的视频批次</h3>
+          <p>扫描匹配到视频后，这里会严格按「店铺 → 批次 ZIP」顺序展示每批 ≤15 个视频的填表卡片。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 运行日志 -->
+    <div class="log-box" id="logBox"></div>
+    <div style="text-align:center;margin-top:10px;color:var(--t3);font-size:12px">
+      批量传视频 · 纯本地浏览器运行，视频不上传任何服务器 · ZIP STORE 无压缩流式直写防爆内存
+    </div>
+  </main>
+
+  <!-- 视频快速预览弹窗 -->
+  <div class="modal-mask" id="videoPreviewModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <b id="vpTitle" style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">视频预览</b>
+        <button class="btn btn-sm" id="vpCloseBtn">关闭</button>
+      </div>
+      <video id="vpPlayer" controls preload="metadata"></video>
+      <div id="vpMeta" style="font-size:12px;color:var(--t2)"></div>
+    </div>
+  </div>
+
+  <!-- 离线 Excel 依赖库（严禁外网 CDN） -->
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // =========================================================================
+    // 0. 常量、状态与通用工具
+    // =========================================================================
+    const VIDEO_EXTS = new Set(['mp4', 'mov']);
+    const MAX_FILES_PER_ZIP = 15;
+    const MAX_BYTES_PER_ZIP = Math.floor(1.9 * 1024 * 1024 * 1024); // 1.9 GiB，严守亚马逊 2GB 上限
+    const MAX_SINGLE_FILE_BYTES = 5 * 1024 * 1024 * 1024;           // 5 GiB 亚马逊单文件硬上限
+    const STREAM_CHUNK_BYTES = 4 * 1024 * 1024;                     // 4MB 分块，恒定低内存
+    const TITLE_MAX_LEN = 60;
+    const SHOP_ALIAS = {
+      refavordirect: 'Gloandrk',
+      refavor: 'Gloandrk',
+      puocaondirect: 'Obegour'
+    };
+    const HAS_FS_API = typeof window.showDirectoryPicker === 'function';
+
+    // 核心数据状态
+    let taskRows = [];           // 合并同店多变体后的任务列表：[{ id, sku, skuKey, shop, asins:[], rawTitle, matchedShopDir, matchedShopHandle, matchHow }]
+    let videoEntries = [];       // 命中的视频任务项：[{ uid, taskId, sku, skuKey, shop, asins:[], sourceId, relPath, origName, ext, size, file, fileHandle, width, height, duration, probeState, selected, title, pasted }]
+    let unmatchedTasks = [];     // 当前未匹配到视频的 taskRows
+    let collapsedShops = new Set();
+    let srcDirHandle = null;
+    let srcSubDirs = [];         // [{ name, handle, checked }]
+    let destDirHandle = null;
+    let destShopDirs = [];       // [{ name, handle }]
+    let scanAbortFlag = false;
+    let aiAbortController = null;
+    let previewUrl = '';
+    const metaCache = new Map(); // sourceId -> { width, height, duration, probeState }
+
+    const logBox = document.getElementById('logBox');
+    function log(msg) {
+      const t = new Date().toLocaleTimeString();
+      logBox.textContent += `[${t}] ${msg}\n`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function setProgress(show, text, pct) {
+      const wrap = document.getElementById('progressWrap');
+      if (!show) { wrap.classList.remove('show'); return; }
+      wrap.classList.add('show');
+      document.getElementById('progressText').textContent = text || '';
+      const p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+      document.getElementById('progressPct').textContent = p + '%';
+      document.getElementById('progressFill').style.width = p + '%';
+    }
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function normKey(s) {
+      return String(s || '').replace(/[\s_\-\.、,，—–\u3000]+/g, '').toLowerCase();
+    }
+
+    function tokenKeys(name) {
+      const parts = String(name || '').split(/[\s_\-\.、,，—–()（）\[\]【】]+/);
+      const set = new Set();
+      for (const p of parts) {
+        const k = normKey(p);
+        if (k) set.add(k);
+      }
+      return set;
+    }
+
+    function getExt(filename) {
+      const idx = String(filename || '').lastIndexOf('.');
+      return idx >= 0 ? filename.slice(idx + 1).toLowerCase() : '';
+    }
+
+    function isVideoFile(filename) {
+      return VIDEO_EXTS.has(getExt(filename));
+    }
+
+    function safeFileName(name) {
+      return String(name || '').replace(/[\\/:*?"<>|\r\n\t]/g, '_').trim() || 'unnamed';
+    }
+
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatBytes(bytes) {
+      const b = Number(bytes || 0);
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
+      return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    function formatDuration(sec) {
+      if (!Number.isFinite(sec) || sec <= 0) return '--:--';
+      const s = Math.round(sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function parseDirTimeRank(name) {
+      const str = String(name || '').trim();
+      // 匹配 2026年12月 / 2026-12 / 2026_12 / 2026.12 / 202612
+      let m = str.match(/(20\d{2})\s*[年\-_.]?\s*(1[0-2]|0?[1-9])\s*月?/);
+      if (m) return parseInt(m[1], 10) * 100 + parseInt(m[2], 10);
+      // 匹配纯年份 2026
+      m = str.match(/^(20\d{2})\b/);
+      if (m) return parseInt(m[1], 10) * 100;
+      // 匹配 12月 / 12新品
+      m = str.match(/^(1[0-2]|0?[1-9])\s*月/);
+      if (m) return parseInt(m[1], 10);
+      return -1;
+    }
+
+    function compareDirDesc(a, b) {
+      const na = typeof a === 'string' ? a : a.name;
+      const nb = typeof b === 'string' ? b : b.name;
+      const ra = parseDirTimeRank(na);
+      const rb = parseDirTimeRank(nb);
+      if (ra !== rb) return rb - ra;
+      return nb.localeCompare(na, 'zh-CN', { numeric: true });
+    }
+
+    async function copyText(text, btnEl) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = '✅ 已复制';
+        setTimeout(() => { btnEl.textContent = prev; }, 1100);
+      }
+    }
+
+    // =========================================================================
+    // 1. IndexedDB：记住目录句柄 + 本机目录路径索引缓存（纯文本路径，绝不上云）
+    // =========================================================================
+    const IDB_NAME = 'ccs_video_multi_db';
+    const IDB_VERSION = 2;
+    const IDB_STORE = 'handles';
+    const IDB_INDEX_STORE = 'dir_indexes';
+    let currentDirIndex = null;  // { rootName, updatedAt, items: [{ type:'dir'|'file', name, segments:[] }] }
+
+    function openHandleDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          if (!db.objectStoreNames.contains(IDB_INDEX_STORE)) db.createObjectStore(IDB_INDEX_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveSavedHandle(key, handle) {
+      try {
+        const db = await openHandleDB();
+        if (!db) return;
+        await new Promise((res, rej) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(handle, key);
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function loadSavedHandle(key) {
+      try {
+        const db = await openHandleDB();
+        if (!db) return null;
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const r = tx.objectStore(IDB_STORE).get(key);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => rej(r.error);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function saveDirIndexToDB(rootName, indexObj) {
+      try {
+        const db = await openHandleDB();
+        if (!db) return;
+        await new Promise((res, rej) => {
+          const tx = db.transaction(IDB_INDEX_STORE, 'readwrite');
+          tx.objectStore(IDB_INDEX_STORE).put(indexObj, rootName);
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function loadDirIndexFromDB(rootName) {
+      try {
+        const db = await openHandleDB();
+        if (!db) return null;
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(IDB_INDEX_STORE, 'readonly');
+          const r = tx.objectStore(IDB_INDEX_STORE).get(rootName);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => rej(r.error);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function deleteDirIndexFromDB(rootName) {
+      try {
+        const db = await openHandleDB();
+        if (!db) return;
+        await new Promise((res, rej) => {
+          const tx = db.transaction(IDB_INDEX_STORE, 'readwrite');
+          tx.objectStore(IDB_INDEX_STORE).delete(rootName);
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    function updateIndexStatusUI() {
+      const txt = document.getElementById('indexStatusText');
+      const buildBtn = document.getElementById('buildIndexBtn');
+      const clearBtn = document.getElementById('clearIndexBtn');
+      if (!srcDirHandle) {
+        txt.textContent = '⚡ 本地目录索引：未连接源目录';
+        buildBtn.disabled = true;
+        clearBtn.style.display = 'none';
+        return;
+      }
+      buildBtn.disabled = false;
+      if (currentDirIndex && currentDirIndex.items && currentDirIndex.items.length) {
+        const dt = new Date(currentDirIndex.updatedAt || Date.now());
+        const ts = `${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        txt.innerHTML = `⚡ 本地索引就绪：<b style="color:var(--success)">${currentDirIndex.items.length.toLocaleString()} 项</b>（${ts} 更新，仅存本机）`;
+        clearBtn.style.display = 'inline-flex';
+      } else {
+        txt.textContent = '⚡ 尚无本地索引（扫描后自动增量沉淀，或点右侧一键建索引）';
+        clearBtn.style.display = 'none';
+      }
+    }
+
+    async function mergeIntoLocalIndex(newItems) {
+      if (!srcDirHandle || !newItems || !newItems.length) return;
+      const rootName = srcDirHandle.name;
+      const map = new Map();
+      if (currentDirIndex && Array.isArray(currentDirIndex.items)) {
+        for (const it of currentDirIndex.items) {
+          map.set(`${it.type}:${it.segments.join('/')}`, it);
+        }
+      }
+      let added = 0;
+      for (const it of newItems) {
+        const k = `${it.type}:${it.segments.join('/')}`;
+        if (!map.has(k)) added++;
+        map.set(k, it);
+      }
+      currentDirIndex = {
+        rootName,
+        updatedAt: Date.now(),
+        items: Array.from(map.values())
+      };
+      await saveDirIndexToDB(rootName, currentDirIndex);
+      updateIndexStatusUI();
+      return added;
+    }
+
+    // 通过 segments 从根目录句柄 O(1) 逐层精准直达目标目录或文件（路径失效时返回 null）
+    async function resolveHandleBySegments(rootHandle, segments, type) {
+      try {
+        let cur = rootHandle;
+        for (let i = 0; i < segments.length; i++) {
+          const seg = segments[i];
+          const isLast = i === segments.length - 1;
+          if (isLast && type === 'file') {
+            return await cur.getFileHandle(seg, { create: false });
+          }
+          cur = await cur.getDirectoryHandle(seg, { create: false });
+        }
+        return cur;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function ensurePermission(handle, mode) {
+      if (!handle) return false;
+      const opts = { mode: mode || 'read' };
+      if (await handle.queryPermission(opts) === 'granted') return true;
+      if (await handle.requestPermission(opts) === 'granted') return true;
+      return false;
+    }
+
+    // =========================================================================
+    // 2. 店铺名清洗与 4 级模糊匹配（沿用图片 2.0）
+    // =========================================================================
+    // 从「店铺/站点」中精准提取纯品牌/店铺名：
+    // 例1：JYN-1组-玩具-2508-62-TivorazakiUS:US        -> Tivorazaki
+    // 例2：JYN-1组-电脑办公-2005-2-AvanUS（B级）:US     -> Avan
+    const SITE_SUFFIX_RE = /(?:US|UK|DE|FR|IT|ES|CA|JP|AU|MX|NL|SE|PL|BE|SG|AE|SA|IN|BR|TR|EU)$/i;
+
+    function extractShopBrandFromSiteCell(rawSeg) {
+      let s = String(rawSeg || '').trim();
+      if (!s) return '';
+      // 1. 去掉冒号及后面的站点后缀（如 :US）
+      s = s.split(/[:：]/)[0].trim();
+      // 2. 去掉括号及里面的等级/备注（如 （B级）、(A级)）
+      s = s.replace(/[（(][^）)]*[）)]/g, '').trim();
+      // 3. 去掉非法路径字符
+      s = s.replace(/[\\/*?"<>|\r\n\t]/g, '').trim();
+      // 4. 若带有连字符前缀（如 JYN-1组-电脑办公-2005-2-AvanUS），只取最后一段
+      if (/[-—–]/.test(s)) {
+        const segs = s.split(/[-—–]+/).map(x => x.trim()).filter(Boolean);
+        if (segs.length) s = segs[segs.length - 1];
+      }
+      // 5. 去掉末尾 2 位亚马逊站点码（如 TivorazakiUS -> Tivorazaki, AvanUS -> Avan）
+      if (SITE_SUFFIX_RE.test(s) && s.length > 3) {
+        s = s.replace(SITE_SUFFIX_RE, '').trim();
+      }
+      return s;
+    }
+
+    function splitShops(cell) {
+      const out = [];
+      const parts = String(cell || '').split(/[,，、;；|]+|\r?\n/);
+      for (const seg of parts) {
+        const cleaned = extractShopBrandFromSiteCell(seg);
+        if (cleaned && !out.includes(cleaned)) out.push(cleaned);
+      }
+      return out;
+    }
+
+    function splitAsins(cell) {
+      const out = [];
+      const parts = String(cell || '').split(/[,，、;；|\s]+/);
+      for (const p of parts) {
+        const a = p.trim().toUpperCase();
+        if (a && !out.includes(a)) out.push(a);
+      }
+      return out;
+    }
+
+    function asciiPrefix(name) {
+      const m = String(name || '').match(/^[A-Za-z0-9][A-Za-z0-9 _\-.&]*/);
+      return m ? normKey(m[0]) : '';
+    }
+
+    function similarityRatio(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const la = a.length, lb = b.length;
+      const dp = Array.from({ length: la + 1 }, () => new Uint16Array(lb + 1));
+      for (let i = 1; i <= la; i++) {
+        for (let j = 1; j <= lb; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+        }
+      }
+      return (2 * dp[la][lb]) / (la + lb);
+    }
+
+    function resolveShopFolder(shopName) {
+      if (!shopName || !destShopDirs.length) return { name: '', handle: null, how: 'none' };
+      const rawKey = normKey(shopName);
+      const aliased = SHOP_ALIAS[rawKey] || shopName;
+      const key = normKey(aliased);
+
+      const exact = destShopDirs.filter(d => normKey(d.name) === key);
+      if (exact.length) return { name: exact[0].name, handle: exact[0].handle, how: 'exact' };
+
+      const partial = destShopDirs.filter(d => {
+        const dk = normKey(d.name);
+        return dk.includes(key) || key.includes(dk);
+      });
+      if (partial.length === 1) return { name: partial[0].name, handle: partial[0].handle, how: 'partial' };
+
+      const keyAscii = asciiPrefix(aliased);
+      if (keyAscii) {
+        let bestScore = 0, bestList = [];
+        for (const d of destShopDirs) {
+          const da = asciiPrefix(d.name);
+          if (!da) continue;
+          const r = similarityRatio(keyAscii, da);
+          if (r > bestScore) { bestScore = r; bestList = [d]; }
+          else if (r === bestScore) { bestList.push(d); }
+        }
+        if (bestScore >= 0.82 && bestList.length === 1) {
+          return { name: bestList[0].name, handle: bestList[0].handle, how: 'fuzzy' };
+        }
+      }
+      return { name: '', handle: null, how: 'not_found' };
+    }
+
+    function rematchAllShops() {
+      taskRows.forEach(t => {
+        if (!t.shop) {
+          t.matchedShopDir = ''; t.matchedShopHandle = null; t.matchHow = 'none';
+          return;
+        }
+        const r = resolveShopFolder(t.shop);
+        t.matchedShopDir = r.name;
+        t.matchedShopHandle = r.handle;
+        t.matchHow = r.how;
+      });
+    }
+
+    // =========================================================================
+    // 3. 步骤一：直接导入商品导出表 + 自动清洗仅提取 4 字段（SKU / 店铺 / ASIN / 商品标题）
+    // =========================================================================
+    let rawSheetState = null; // { fileName, rows, headerRowIdx, headers:[], colMap:{ sku, shop, asin, title } }
+
+    function cleanCellText(val) {
+      return String(val == null ? '' : val)
+        .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function scoreCol(header, kind) {
+      const raw = cleanCellText(header);
+      if (!raw) return -1;
+      const low = raw.toLowerCase().replace(/[\s_\-()（）]+/g, '');
+
+      // 严格只匹配：SKU、Asin、店铺/站点、商品标题 + 辅助 亚马逊brand
+      if (kind === 'sku') {
+        if (low === 'sku') return 100;
+        if (['本地sku', '商品sku', '产品sku'].includes(low)) return 80;
+        return -1;
+      }
+
+      if (kind === 'asin') {
+        if (low === 'asin') return 100;
+        if (['子asin', 'childasin'].includes(low)) return 85;
+        return -1;
+      }
+
+      if (kind === 'shop') {
+        if (low === '店铺/站点' || raw === '店铺/站点') return 100;
+        if (['店铺', '店铺名称', '店铺文件夹', 'shop', 'store'].includes(low)) return 85;
+        return -1;
+      }
+
+      if (kind === 'title') {
+        if (low === '商品标题') return 100;
+        if (['产品标题', 'listing标题', 'producttitle', 'title'].includes(low)) return 85;
+        return -1;
+      }
+
+      if (kind === 'brand') {
+        if (low === '亚马逊brand' || low === 'amazonbrand' || low === '亚马逊品牌') return 100;
+        return -1;
+      }
+      return -1;
+    }
+
+    function pickBestColumn(headers, kind, excludeSet) {
+      let bestIdx = -1, bestScore = -1;
+      for (let i = 0; i < headers.length; i++) {
+        if (excludeSet.has(i)) continue;
+        const sc = scoreCol(headers[i], kind);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestIdx = i;
+        }
+      }
+      return bestScore > 0 ? bestIdx : -1;
+    }
+
+    function detectHeaderAndColumns(rows) {
+      let best = null;
+      const limit = Math.min(10, rows.length);
+      for (let i = 0; i < limit; i++) {
+        const headers = (rows[i] || []).map(cleanCellText);
+        const used = new Set();
+        const cSku = pickBestColumn(headers, 'sku', used);
+        if (cSku >= 0) used.add(cSku);
+        const cAsin = pickBestColumn(headers, 'asin', used);
+        if (cAsin >= 0) used.add(cAsin);
+        const cShop = pickBestColumn(headers, 'shop', used);
+        if (cShop >= 0) used.add(cShop);
+        const cTitle = pickBestColumn(headers, 'title', used);
+        if (cTitle >= 0) used.add(cTitle);
+        const cBrand = pickBestColumn(headers, 'brand', used);
+
+        if (cSku >= 0 && (cAsin >= 0 || cShop >= 0)) {
+          const totalScore =
+            (cSku >= 0 ? scoreCol(headers[cSku], 'sku') : 0) +
+            (cAsin >= 0 ? scoreCol(headers[cAsin], 'asin') : 0) +
+            (cShop >= 0 ? scoreCol(headers[cShop], 'shop') : 0) +
+            (cTitle >= 0 ? scoreCol(headers[cTitle], 'title') : 0) +
+            (cBrand >= 0 ? scoreCol(headers[cBrand], 'brand') : 0);
+          if (!best || totalScore > best.totalScore) {
+            best = { headerRowIdx: i, headers, colMap: { sku: cSku, shop: cShop, asin: cAsin, title: cTitle, brand: cBrand }, totalScore };
+          }
+        }
+      }
+      return best;
+    }
+
+    function renderColMapSelectors() {
+      if (!rawSheetState) return;
+      const { headers, colMap } = rawSheetState;
+      const makeOpts = (selectedIdx, allowEmpty) => {
+        let html = allowEmpty ? `<option value="-1">（不提取）</option>` : '';
+        headers.forEach((h, idx) => {
+          const label = h ? `[第${idx + 1}列] ${h}` : `[第${idx + 1}列] (空表头)`;
+          html += `<option value="${idx}" ${idx === selectedIdx ? 'selected' : ''}>${escHtml(label)}</option>`;
+        });
+        return html;
+      };
+      document.getElementById('mapSkuSel').innerHTML = makeOpts(colMap.sku, false);
+      document.getElementById('mapShopSel').innerHTML = makeOpts(colMap.shop, true);
+      document.getElementById('mapAsinSel').innerHTML = makeOpts(colMap.asin, true);
+      document.getElementById('mapTitleSel').innerHTML = makeOpts(colMap.title, true);
+      document.getElementById('mapBrandSel').innerHTML = makeOpts(colMap.brand, true);
+      document.getElementById('toggleColMapBtn').style.display = 'inline-flex';
+    }
+
+    // 记录用户对「店铺 vs 亚马逊Brand 不一致」组的手工选择：mismatchKey -> chosenName
+    let brandMismatchChoices = new Map();
+
+    function renderBrandMismatchPanel() {
+      const card = document.getElementById('brandMismatchCard');
+      const body = document.getElementById('brandMismatchBody');
+      const cntEl = document.getElementById('brandMismatchCnt');
+
+      // 按 (shopExtracted <-> amzBrand) 聚合所有不一致的任务
+      const groups = new Map();
+      for (const t of taskRows) {
+        if (!t.brandMismatch) continue;
+        const mKey = `${normKey(t.shopExtracted)}__${normKey(t.amzBrand)}`;
+        if (!groups.has(mKey)) {
+          groups.set(mKey, {
+            mKey,
+            shopExtracted: t.shopExtracted,
+            amzBrand: t.amzBrand,
+            skus: [],
+            chosen: brandMismatchChoices.get(mKey) || t.shop
+          });
+        }
+        groups.get(mKey).skus.push(t.sku);
+      }
+
+      const list = Array.from(groups.values());
+      cntEl.textContent = list.length;
+      if (!list.length) {
+        card.classList.remove('show');
+        body.innerHTML = '';
+        return;
+      }
+
+      card.classList.add('show');
+      body.innerHTML = list.map(g => {
+        const isShop = normKey(g.chosen) === normKey(g.shopExtracted);
+        const isBrand = normKey(g.chosen) === normKey(g.amzBrand);
+        const isCustom = !isShop && !isBrand;
+        const skuPreview = g.skus.slice(0, 4).join('、') + (g.skus.length > 4 ? ` 等 ${g.skus.length} 个` : '');
+        return `
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:12.5px">
+            <span class="badge badge-warning">店铺与品牌不一致</span>
+            <span>店铺提取名：<b style="color:var(--t1)">${escHtml(g.shopExtracted)}</b></span>
+            <span style="color:var(--t3)">≠</span>
+            <span>亚马逊Brand：<b style="color:var(--teal)">${escHtml(g.amzBrand)}</b></span>
+            <span style="font-size:11.5px;color:var(--t2)">（涉及 ${g.skus.length} 个 SKU：${escHtml(skuPreview)}）</span>
+            <div style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-size:12px;color:var(--t2)">请选择归属品牌名：</span>
+              <select class="brandChoiceSel mini-input" data-mkey="${escHtml(g.mKey)}" style="min-width:190px;font-weight:600">
+                <option value="${escHtml(g.shopExtracted)}" ${isShop ? 'selected' : ''}>使用店铺名：${escHtml(g.shopExtracted)}</option>
+                <option value="${escHtml(g.amzBrand)}" ${isBrand ? 'selected' : ''}>使用亚马逊Brand：${escHtml(g.amzBrand)}</option>
+                <option value="__CUSTOM__" ${isCustom ? 'selected' : ''}>手动输入其他名称...</option>
+              </select>
+              <input type="text" class="brandCustomInp mini-input" data-mkey="${escHtml(g.mKey)}" value="${isCustom ? escHtml(g.chosen) : ''}" placeholder="输入自定义品牌/店铺名" style="width:150px;display:${isCustom ? 'inline-block' : 'none'}" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      body.querySelectorAll('.brandChoiceSel').forEach(sel => {
+        sel.onchange = () => {
+          const mKey = sel.dataset.mkey;
+          const customInp = body.querySelector(`.brandCustomInp[data-mkey="${CSS.escape(mKey)}"]`);
+          if (sel.value === '__CUSTOM__') {
+            if (customInp) { customInp.style.display = 'inline-block'; customInp.focus(); }
+            return;
+          }
+          if (customInp) customInp.style.display = 'none';
+          applyBrandMismatchChoice(mKey, sel.value);
+        };
+      });
+
+      body.querySelectorAll('.brandCustomInp').forEach(inp => {
+        inp.onchange = () => {
+          const val = inp.value.trim();
+          if (val) applyBrandMismatchChoice(inp.dataset.mkey, val);
+        };
+      });
+    }
+
+    function applyBrandMismatchChoice(mKey, chosenName) {
+      brandMismatchChoices.set(mKey, chosenName);
+      for (const t of taskRows) {
+        if (!t.brandMismatch) continue;
+        const tk = `${normKey(t.shopExtracted)}__${normKey(t.amzBrand)}`;
+        if (tk === mKey) {
+          t.shop = chosenName;
+          const r = resolveShopFolder(chosenName);
+          t.matchedShopDir = r.name;
+          t.matchedShopHandle = r.handle;
+          t.matchHow = r.how;
+        }
+      }
+      for (const v of videoEntries) {
+        const t = getTaskById(v.taskId);
+        if (t) v.shop = t.shop;
+      }
+      log(`🏷️ 已确认品牌归属选择 → 【${chosenName}】，分包与紫鸟匹配已同步更新。`);
+      renderAll();
+    }
+
+    function applyCleanedTableFromState() {
+      if (!rawSheetState) return;
+      const { fileName, rows, headerRowIdx, headers, colMap } = rawSheetState;
+      const { sku: cSku, shop: cShop, asin: cAsin, title: cTitle, brand: cBrand } = colMap;
+
+      const mergedMap = new Map();
+      let skippedRows = 0;
+      for (let r = headerRowIdx + 1; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const sku = cSku >= 0 ? cleanCellText(row[cSku]) : '';
+        const shopCell = cShop >= 0 ? cleanCellText(row[cShop]) : '';
+        const asinCell = cAsin >= 0 ? cleanCellText(row[cAsin]) : '';
+        const titleCell = cTitle >= 0 ? cleanCellText(row[cTitle]) : '';
+        const brandCell = cBrand >= 0 ? cleanCellText(row[cBrand]) : '';
+
+        if (!sku || /^(合计|总计|小计|total|summary)$/i.test(sku) || sku.includes('示例') || shopCell.includes('示例')) {
+          skippedRows++;
+          continue;
+        }
+
+        const shops = cShop >= 0 ? splitShops(shopCell) : [''];
+        const asins = cAsin >= 0 ? splitAsins(asinCell) : [];
+        const shopList = shops.length ? shops : [''];
+
+        let pairs = [];
+        if (shopList.length === 1) {
+          pairs.push({ shop: shopList[0], asins: asins.slice() });
+        } else if (asins.length === shopList.length) {
+          pairs = shopList.map((sh, idx) => ({ shop: sh, asins: [asins[idx]] }));
+        } else {
+          pairs = shopList.map(sh => ({ shop: sh, asins: asins.slice() }));
+        }
+
+        const skuKey = normKey(sku);
+        for (const p of pairs) {
+          const shopExtracted = p.shop;
+          const amzBrand = brandCell;
+          const isMismatch = Boolean(shopExtracted && amzBrand && normKey(shopExtracted) !== normKey(amzBrand));
+          const mKey = isMismatch ? `${normKey(shopExtracted)}__${normKey(amzBrand)}` : '';
+          const effectiveShop = isMismatch
+            ? (brandMismatchChoices.get(mKey) || shopExtracted)
+            : (shopExtracted || amzBrand || '');
+
+          const id = `${skuKey}__${normKey(effectiveShop)}`;
+          if (!mergedMap.has(id)) {
+            const resolved = resolveShopFolder(effectiveShop);
+            mergedMap.set(id, {
+              id,
+              sku,
+              skuKey,
+              shop: effectiveShop,
+              shopExtracted,
+              amzBrand,
+              brandMismatch: isMismatch,
+              asins: [],
+              rawTitle: titleCell,
+              matchedShopDir: resolved.name,
+              matchedShopHandle: resolved.handle,
+              matchHow: resolved.how
+            });
+          }
+          const item = mergedMap.get(id);
+          p.asins.forEach(a => { if (a && !item.asins.includes(a)) item.asins.push(a); });
+          if (titleCell && !item.rawTitle) item.rawTitle = titleCell;
+        }
+      }
+
+      const parsed = Array.from(mergedMap.values());
+      if (!parsed.length) {
+        log('⚠️ 清洗后没有有效商品行，请点击「调整列映射」核对 SKU 列');
+        return;
+      }
+
+      taskRows = parsed;
+      videoEntries = [];
+      unmatchedTasks = [];
+      const uniqSku = new Set(parsed.map(x => x.skuKey)).size;
+      const uniqShop = new Set(parsed.map(x => x.shop).filter(Boolean)).size;
+      const mismatchCnt = parsed.filter(x => x.brandMismatch).length;
+      const colName = idx => (idx >= 0 && headers[idx]) ? headers[idx] : '未识别';
+
+      const st = document.getElementById('tableStatus');
+      st.textContent = `已清洗 ${uniqSku} 个 SKU`;
+      st.className = 'step-status ok';
+      document.getElementById('tableSummary').innerHTML =
+        `<b>${escHtml(fileName)}</b>（${headers.length} 列 → 严格提取 4+1 列）：` +
+        `SKU[<code>${escHtml(colName(cSku))}</code>] · Asin[<code>${escHtml(colName(cAsin))}</code>] · 店铺[<code>${escHtml(colName(cShop))}</code>] · 标题[<code>${escHtml(colName(cTitle))}</code>]` +
+        (cBrand >= 0 ? ` · 辅助Brand[<code>${escHtml(colName(cBrand))}</code>]` : '') +
+        ` ｜ ${uniqSku} 个 SKU（${uniqShop} 个品牌/店铺）`;
+
+      log(`📥 已导入并清洗「${fileName}」（原表 ${headers.length} 列 → 仅提取 SKU / Asin / 店铺/站点 / 商品标题${cBrand >= 0 ? ' + 亚马逊brand' : ''}）：${uniqSku} 个 SKU，${parsed.length} 条任务` +
+        (mismatchCnt ? `；⚠️ 检测到 ${mismatchCnt} 条店铺名与亚马逊Brand不一致，请在上方选择器确认归属名称。` : '（店铺与品牌全部一致）。'));
+      renderBrandMismatchPanel();
+      updateActionButtons();
+      renderAll();
+    }
+
+    function handleImportTableFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = new Uint8Array(ev.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          if (!rows.length) { log('⚠️ 表格为空'); return; }
+
+          const detected = detectHeaderAndColumns(rows);
+          if (!detected) {
+            log('❌ 未自动识别到有效表头：请确认表格中包含「SKU」以及「ASIN」或「店铺」列');
+            alert('未自动识别到 SKU / 店铺 / ASIN 表头，请检查表格首行是否为列名。');
+            return;
+          }
+
+          rawSheetState = {
+            fileName: file.name,
+            rows,
+            headerRowIdx: detected.headerRowIdx,
+            headers: detected.headers,
+            colMap: detected.colMap
+          };
+          renderColMapSelectors();
+          applyCleanedTableFromState();
+        } catch (err) {
+          log('❌ 导入商品表失败：' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    document.getElementById('importTableBtn').onclick = () => document.getElementById('importTableInput').click();
+    document.getElementById('importTableInput').onchange = e => {
+      handleImportTableFile(e.target.files[0]);
+      e.target.value = '';
+    };
+    document.getElementById('toggleColMapBtn').onclick = () => {
+      document.getElementById('colMapBox').classList.toggle('show');
+    };
+    ['mapSkuSel', 'mapShopSel', 'mapAsinSel', 'mapTitleSel', 'mapBrandSel'].forEach(id => {
+      document.getElementById(id).onchange = () => {
+        if (!rawSheetState) return;
+        rawSheetState.colMap = {
+          sku: Number(document.getElementById('mapSkuSel').value),
+          shop: Number(document.getElementById('mapShopSel').value),
+          asin: Number(document.getElementById('mapAsinSel').value),
+          title: Number(document.getElementById('mapTitleSel').value),
+          brand: Number(document.getElementById('mapBrandSel').value)
+        };
+        applyCleanedTableFromState();
+      };
+    });
+
+    // 支持直接拖拽商品导出表到步骤①卡片
+    const step1DropZone = document.getElementById('step1DropZone');
+    step1DropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      step1DropZone.style.borderColor = 'var(--teal)';
+    });
+    step1DropZone.addEventListener('dragleave', () => {
+      step1DropZone.style.borderColor = '';
+    });
+    step1DropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      step1DropZone.style.borderColor = '';
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f && /\.(xlsx|xls|xlsm|csv)$/i.test(f.name)) {
+        handleImportTableFile(f);
+      }
+    });
+
+    // =========================================================================
+    // 4. 步骤二：连接共享盘源目录、子目录倒序勾选、10 路并发极速扫描 + 定向补扫
+    // =========================================================================
+    function updateActionButtons() {
+      document.getElementById('autoScanBtn').disabled = !(srcDirHandle && taskRows.length > 0);
+      const hasUnmatched = unmatchedTasks.length > 0 && Boolean(srcDirHandle);
+      document.getElementById('rescanMissBtn').style.display = hasUnmatched ? 'inline-flex' : 'none';
+      document.getElementById('rescanMissInlineBtn').style.display = hasUnmatched ? 'inline-flex' : 'none';
+    }
+
+    function renderSubcatChips() {
+      const box = document.getElementById('subcatBox');
+      const list = document.getElementById('subcatList');
+      if (!srcSubDirs.length) {
+        box.classList.remove('show');
+        return;
+      }
+      box.classList.add('show');
+      list.innerHTML = srcSubDirs.map((d, idx) =>
+        `<label class="subcat-chip ${d.checked ? 'checked' : ''}">
+          <input type="checkbox" data-idx="${idx}" ${d.checked ? 'checked' : ''} />
+          <span>${escHtml(d.name)}</span>
+        </label>`
+      ).join('');
+      list.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.onchange = () => {
+          const i = Number(chk.dataset.idx);
+          srcSubDirs[i].checked = chk.checked;
+          chk.closest('.subcat-chip').classList.toggle('checked', chk.checked);
+        };
+      });
+    }
+
+    document.getElementById('subcatRecentBtn').onclick = () => {
+      srcSubDirs.forEach((d, i) => d.checked = i < 2);
+      renderSubcatChips();
+    };
+    document.getElementById('subcatAllBtn').onclick = () => {
+      srcSubDirs.forEach(d => d.checked = true);
+      renderSubcatChips();
+    };
+    document.getElementById('subcatInvertBtn').onclick = () => {
+      srcSubDirs.forEach(d => d.checked = !d.checked);
+      renderSubcatChips();
+    };
+    document.getElementById('subcatNoneBtn').onclick = () => {
+      srcSubDirs.forEach(d => d.checked = false);
+      renderSubcatChips();
+    };
+
+    async function setSrcDir(handle) {
+      srcDirHandle = handle;
+      await saveSavedHandle('srcDir', handle);
+      const st = document.getElementById('srcDirStatus');
+      st.textContent = `已连接：${handle.name}`;
+      st.className = 'step-status ok';
+      document.getElementById('restoreSrcDirBtn').style.display = 'none';
+
+      srcSubDirs = [];
+      try {
+        for await (const [name, h] of handle.entries()) {
+          if (h.kind === 'directory' && !name.startsWith('.') && name !== '__MACOSX') {
+            srcSubDirs.push({ name, handle: h, checked: false });
+          }
+        }
+        srcSubDirs.sort(compareDirDesc);
+        // 若为多月份/多年份目录（>=3 个带时间标识的目录），默认勾选最新 2 个；否则（如直接进入某月份下的分类目录）默认全选
+        const timeDirCount = srcSubDirs.filter(d => parseDirTimeRank(d.name) > 0).length;
+        const defaultLimit = (timeDirCount >= 3) ? 2 : srcSubDirs.length;
+        srcSubDirs.forEach((d, idx) => { d.checked = idx < defaultLimit; });
+      } catch (e) {}
+      renderSubcatChips();
+      currentDirIndex = await loadDirIndexFromDB(handle.name);
+      updateIndexStatusUI();
+
+      const idxTip = (currentDirIndex && currentDirIndex.items && currentDirIndex.items.length)
+        ? `；已载入本机索引 ${currentDirIndex.items.length.toLocaleString()} 项（查视频秒出）`
+        : '';
+      log(`📂 已连接源视频目录「${handle.name}」` + (srcSubDirs.length
+        ? `（共 ${srcSubDirs.length} 个一级子目录，已按月份/名称倒序排列并默认勾选 ${srcSubDirs.filter(d => d.checked).length} 个${idxTip}）`
+        : idxTip));
+      updateActionButtons();
+    }
+
+    document.getElementById('pickSrcDirBtn').onclick = async () => {
+      if (!HAS_FS_API) { alert('当前浏览器不支持选择本地目录，请使用 Chrome 或 Edge。'); return; }
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'read' });
+        await setSrcDir(handle);
+      } catch (e) {
+        if (e.name !== 'AbortError') log('❌ 选择源视频目录失败：' + e.message);
+      }
+    };
+
+    document.getElementById('restoreSrcDirBtn').onclick = async () => {
+      const saved = await loadSavedHandle('srcDir');
+      if (!saved) return;
+      try {
+        if (await ensurePermission(saved, 'read')) await setSrcDir(saved);
+      } catch (e) {
+        log('⚠️ 恢复源视频目录授权失败，请重新点击「选择源视频目录」');
+      }
+    };
+
+    document.getElementById('stopScanBtn').onclick = () => {
+      scanAbortFlag = true;
+      log('⏹ 正在停止扫描，将立即载入当前已命中的结果...');
+    };
+
+    // 一键清空本机目录索引
+    document.getElementById('clearIndexBtn').onclick = async () => {
+      if (!srcDirHandle) return;
+      if (!confirm(`确定彻底清除「${srcDirHandle.name}」在本机浏览器中的目录路径索引缓存吗？`)) return;
+      await deleteDirIndexFromDB(srcDirHandle.name);
+      currentDirIndex = null;
+      updateIndexStatusUI();
+      log(`🗑️ 已彻底清空「${srcDirHandle.name}」的本机目录索引缓存。`);
+    };
+
+    // 一键为当前勾选子目录建立/更新本机索引（10 路并发，仅记录目录名与 .mp4/.mov 文件名，不读视频内容）
+    document.getElementById('buildIndexBtn').onclick = async () => {
+      if (!srcDirHandle) return;
+      if (!(await ensurePermission(srcDirHandle, 'read'))) {
+        log('⚠️ 未获得源视频目录读取权限');
+        return;
+      }
+      let startRoots = [{ handle: srcDirHandle, segments: [], relPath: srcDirHandle.name }];
+      if (srcSubDirs.length) {
+        const picked = srcSubDirs.filter(d => d.checked);
+        if (!picked.length) {
+          alert('请至少勾选一个子目录再建立本地索引（全盘建索引请先点「全选」）。');
+          return;
+        }
+        startRoots = picked.map(d => ({ handle: d.handle, segments: [d.name], relPath: `${srcDirHandle.name}/${d.name}` }));
+      }
+
+      scanAbortFlag = false;
+      document.getElementById('buildIndexBtn').disabled = true;
+      document.getElementById('autoScanBtn').disabled = true;
+      document.getElementById('stopScanBtn').style.display = 'inline-flex';
+
+      const t0 = Date.now();
+      const collectedItems = [];
+      const queue = [];
+      for (const r of startRoots) {
+        if (r.segments.length) collectedItems.push({ type: 'dir', name: r.handle.name, segments: r.segments });
+        queue.push(r);
+      }
+
+      let scannedDirs = 0, lastUiTs = 0;
+      const CONCURRENCY = 10;
+
+      async function idxWorker() {
+        while (queue.length > 0 && !scanAbortFlag) {
+          const item = queue.shift();
+          if (!item) break;
+          scannedDirs++;
+          const now = Date.now();
+          if (now - lastUiTs > 150) {
+            lastUiTs = now;
+            setProgress(true, `正在建立本机索引（仅存路径文本）：已扫 ${scannedDirs} 个目录 · 已收录 ${collectedItems.length} 项 · 当前：${item.relPath}`, 55);
+          }
+          const childDirs = [];
+          try {
+            for await (const [name, h] of item.handle.entries()) {
+              if (scanAbortFlag) break;
+              if (name.startsWith('.') || name === '__MACOSX') continue;
+              const segs = item.segments.concat(name);
+              if (h.kind === 'directory') {
+                collectedItems.push({ type: 'dir', name, segments: segs });
+                childDirs.push({ name, handle: h, segments: segs, relPath: `${item.relPath}/${name}` });
+              } else if (h.kind === 'file' && isVideoFile(name)) {
+                collectedItems.push({ type: 'file', name, segments: segs });
+              }
+            }
+          } catch (e) {}
+          if (childDirs.length && !scanAbortFlag) {
+            childDirs.sort(compareDirDesc);
+            for (const cd of childDirs) queue.push(cd);
+          }
+        }
+      }
+
+      try {
+        log(`⚡ 开始建立「${srcDirHandle.name}」本机目录索引（勾选 ${startRoots.length} 个入口，10 路并发，不读视频内容）...`);
+        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, Math.max(1, queue.length)) }, () => idxWorker()));
+        const added = await mergeIntoLocalIndex(collectedItems);
+        const sec = ((Date.now() - t0) / 1000).toFixed(1);
+        log(`✅ 本机索引${scanAbortFlag ? '（已手动停止并保存当前进度）' : '建立完成'}：耗时 ${sec} 秒，扫描 ${scannedDirs} 个目录，本次新增 ${added} 项，当前累计 ${currentDirIndex ? currentDirIndex.items.length : 0} 项（仅存您本机浏览器）。`);
+      } finally {
+        setProgress(false);
+        document.getElementById('stopScanBtn').style.display = 'none';
+        document.getElementById('buildIndexBtn').disabled = false;
+        updateActionButtons();
+      }
+    };
+
+    // 以 SKU 为唯一匹配标准：支持文件夹/文件名任意位置包含 SKU（前后可带店铺名、品牌名、中文备注等），
+    // 同时严格校验前后非字母数字边界，防止 B110058 误命中 B1100581 或 AB110058
+    function escapeRegex(s) {
+      return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function buildSkuMatcher(rawSku) {
+      const parts = String(rawSku || '').trim().split(/[\s_\-\.]+/).filter(Boolean).map(escapeRegex);
+      if (!parts.length) return null;
+      const pattern = parts.join('[\\s_\\-\\.]*');
+      return new RegExp(`(?:^|[^a-z0-9])${pattern}(?=$|[^a-z0-9])`, 'i');
+    }
+
+    function matchesSkuName(name, skuKey, skuRegex) {
+      if (!name || !skuKey) return false;
+      if (normKey(name) === skuKey) return true;
+      if (tokenKeys(name).has(skuKey)) return true;
+      if (skuRegex && skuRegex.test(name)) return true;
+      return false;
+    }
+
+    // 递归收集已命中 SKU 目录内的纯视频文件（仅在命中后才调用 getFile）
+    async function collectVideosInDir(dirHandle, basePath) {
+      const out = [];
+      async function walk(dh, relPrefix) {
+        try {
+          for await (const [name, h] of dh.entries()) {
+            if (name.startsWith('.') || name === '__MACOSX') continue;
+            const curPath = relPrefix ? `${relPrefix}/${name}` : name;
+            if (h.kind === 'file' && isVideoFile(name)) {
+              try {
+                const file = await h.getFile();
+                out.push({ file, handle: h, relPath: curPath });
+              } catch (e) {}
+            } else if (h.kind === 'directory') {
+              await walk(h, curPath);
+            }
+          }
+        } catch (e) {}
+      }
+      await walk(dirHandle, basePath);
+      return out;
+    }
+
+    // 10 路并发 + 倒序优先扫新目录 + 全部命中即自动停止扫描
+    // 严格遵守：遍历阶段只比对目录名与 .mp4/.mov 文件名，绝不读取未命中文件内容！
+    // 同时顺手记录经过的目录与视频路径 segments，用于增量沉淀到本机索引
+    async function fastFindTargetVideos(roots, targetSkuItems) {
+      // targetSkuItems: [{ skuKey, rawSku, regex }]
+      const remaining = new Map(targetSkuItems.map(it => [it.skuKey, it]));
+      const dirHits = new Map();       // skuKey -> [{ handle, relPath }]
+      const fileHits = new Map();      // skuKey -> [{ handle, relPath }]
+      const discoveredItems = [];      // [{ type:'dir'|'file', name, segments:[] }]
+      const totalTargets = remaining.size;
+
+      const queue = [];
+      for (const r of roots) {
+        const segs = r.segments || [];
+        if (segs.length) discoveredItems.push({ type: 'dir', name: r.handle.name, segments: segs });
+        let rootMatchedAny = false;
+        for (const [tk, info] of remaining.entries()) {
+          if (matchesSkuName(r.handle.name, tk, info.regex)) {
+            if (!dirHits.has(tk)) dirHits.set(tk, []);
+            dirHits.get(tk).push({ handle: r.handle, relPath: r.relPath });
+            remaining.delete(tk);
+            rootMatchedAny = true;
+          }
+        }
+        if (!rootMatchedAny) {
+          queue.push({ handle: r.handle, segments: segs, relPath: r.relPath });
+        }
+      }
+
+      let scannedDirs = 0;
+      let lastUiTs = 0;
+      const CONCURRENCY = 10;
+
+      async function worker() {
+        while (queue.length > 0 && remaining.size > 0 && !scanAbortFlag) {
+          const item = queue.shift();
+          if (!item) break;
+          scannedDirs++;
+
+          const now = Date.now();
+          if (now - lastUiTs > 150) {
+            lastUiTs = now;
+            const foundCnt = totalTargets - remaining.size;
+            const pct = Math.min(88, 6 + (foundCnt / Math.max(1, totalTargets)) * 78);
+            setProgress(true, `实时扫描新增目录：已命中 ${foundCnt}/${totalTargets} 个 SKU · 已扫 ${scannedDirs} 个目录 · 当前：${item.relPath}`, pct);
+          }
+
+          const childDirs = [];
+          const matchedFileSkusInThisDir = new Set();
+
+          try {
+            for await (const [name, h] of item.handle.entries()) {
+              if (scanAbortFlag || remaining.size === 0) break;
+              if (name.startsWith('.') || name === '__MACOSX') continue;
+              const childPath = item.relPath ? `${item.relPath}/${name}` : name;
+              const childSegs = item.segments.concat(name);
+
+              if (h.kind === 'directory') {
+                discoveredItems.push({ type: 'dir', name, segments: childSegs });
+                // 目录名以 SKU 为唯一标准匹配（支持 "Tivorazaki B1100581"、"B1100581 主视频" 等任意位置包含）
+                let matchedAny = false;
+                for (const [tk, info] of remaining.entries()) {
+                  if (matchesSkuName(name, tk, info.regex)) {
+                    if (!dirHits.has(tk)) dirHits.set(tk, []);
+                    dirHits.get(tk).push({ handle: h, relPath: childPath });
+                    remaining.delete(tk);
+                    matchedAny = true;
+                  }
+                }
+                if (!matchedAny) {
+                  childDirs.push({ name, handle: h, segments: childSegs, relPath: childPath });
+                }
+              } else if (h.kind === 'file' && isVideoFile(name)) {
+                discoveredItems.push({ type: 'file', name, segments: childSegs });
+                // 仅按 .mp4/.mov 文件名匹配 SKU（绝不调 getFile()）
+                const stem = name.replace(/\.[^.]+$/, '');
+                for (const [tk, info] of remaining.entries()) {
+                  if (matchesSkuName(stem, tk, info.regex)) {
+                    if (!fileHits.has(tk)) fileHits.set(tk, []);
+                    fileHits.get(tk).push({ handle: h, relPath: childPath });
+                    matchedFileSkusInThisDir.add(tk);
+                  }
+                }
+              }
+            }
+          } catch (e) {}
+
+          // 当前目录扫完后再将文件命中的 SKU 移出 remaining，确保同目录下多个视频全部收齐
+          for (const tk of matchedFileSkusInThisDir) {
+            remaining.delete(tk);
+          }
+
+          // 子目录按名称/月份倒序入队，优先扫最新目录
+          if (childDirs.length && remaining.size > 0 && !scanAbortFlag) {
+            childDirs.sort(compareDirDesc);
+            for (const cd of childDirs) {
+              queue.push({ handle: cd.handle, segments: cd.segments, relPath: cd.relPath });
+            }
+          }
+        }
+      }
+
+      const workers = Array.from({ length: Math.min(CONCURRENCY, Math.max(1, queue.length || 1)) }, () => worker());
+      await Promise.all(workers);
+      return { dirHits, fileHits, discoveredItems, scannedDirs, aborted: scanAbortFlag };
+    }
+
+    // 阶段 1：0.05 秒秒查本机目录索引，并验证对应路径句柄在共享盘真实存在（失效自动剔除自愈）
+    async function lookupFromLocalIndex(targetSkuItems) {
+      const dirHits = new Map();
+      const fileHits = new Map();
+      const hitSkus = new Set();
+      if (!currentDirIndex || !Array.isArray(currentDirIndex.items) || !currentDirIndex.items.length) {
+        return { dirHits, fileHits, hitSkus };
+      }
+
+      const staleKeys = new Set();
+      for (const info of targetSkuItems) {
+        const matchedEntries = [];
+        for (const it of currentDirIndex.items) {
+          const checkName = it.type === 'file' ? it.name.replace(/\.[^.]+$/, '') : it.name;
+          if (matchesSkuName(checkName, info.skuKey, info.regex)) {
+            matchedEntries.push(it);
+          }
+        }
+        if (!matchedEntries.length) continue;
+
+        for (const it of matchedEntries) {
+          const h = await resolveHandleBySegments(srcDirHandle, it.segments, it.type);
+          if (!h) {
+            staleKeys.add(`${it.type}:${it.segments.join('/')}`);
+            continue;
+          }
+          const relPath = `${srcDirHandle.name}/${it.segments.join('/')}`;
+          if (it.type === 'dir') {
+            if (!dirHits.has(info.skuKey)) dirHits.set(info.skuKey, []);
+            dirHits.get(info.skuKey).push({ handle: h, relPath });
+          } else {
+            if (!fileHits.has(info.skuKey)) fileHits.set(info.skuKey, []);
+            fileHits.get(info.skuKey).push({ handle: h, relPath });
+          }
+          hitSkus.add(info.skuKey);
+        }
+      }
+
+      // 若发现共享盘上已被移动/删除的失效路径，静默从本机索引剔除
+      if (staleKeys.size > 0) {
+        currentDirIndex.items = currentDirIndex.items.filter(it => !staleKeys.has(`${it.type}:${it.segments.join('/')}`));
+        currentDirIndex.updatedAt = Date.now();
+        await saveDirIndexToDB(srcDirHandle.name, currentDirIndex);
+        updateIndexStatusUI();
+      }
+      return { dirHits, fileHits, hitSkus };
+    }
+
+    // 仅对最终命中的视频异步读取元数据（分辨率与时长），并发 3 路，立即释放 ObjectURL
+    async function probeHitVideosMeta(entries) {
+      const uniqueSources = new Map();
+      for (const v of entries) {
+        if (!metaCache.has(v.sourceId) && !uniqueSources.has(v.sourceId)) {
+          uniqueSources.set(v.sourceId, v.file);
+        }
+      }
+      const list = Array.from(uniqueSources.entries());
+      if (!list.length) {
+        entries.forEach(applyCachedMeta);
+        return;
+      }
+
+      let cursor = 0;
+      async function probeOne(sourceId, file) {
+        const res = await new Promise(resolve => {
+          const url = URL.createObjectURL(file);
+          const video = document.createElement('video');
+          let done = false;
+          const finish = (obj) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            video.removeAttribute('src');
+            video.load();
+            URL.revokeObjectURL(url);
+            resolve(obj);
+          };
+          const timer = setTimeout(() => finish({ width: 0, height: 0, duration: 0, probeState: 'timeout' }), 6000);
+          video.preload = 'metadata';
+          video.muted = true;
+          video.onloadedmetadata = () => {
+            finish({
+              width: video.videoWidth || 0,
+              height: video.videoHeight || 0,
+              duration: Number.isFinite(video.duration) ? video.duration : 0,
+              probeState: 'ok'
+            });
+          };
+          video.onerror = () => finish({ width: 0, height: 0, duration: 0, probeState: 'error' });
+          video.src = url;
+        });
+        metaCache.set(sourceId, res);
+      }
+
+      async function worker() {
+        while (cursor < list.length) {
+          const idx = cursor++;
+          const [sid, file] = list[idx];
+          setProgress(true, `正在体检命中视频分辨率与时长 (${idx + 1}/${list.length})...`, 88 + ((idx + 1) / list.length) * 12);
+          await probeOne(sid, file);
+        }
+      }
+
+      await Promise.all(Array.from({ length: Math.min(3, list.length) }, () => worker()));
+      entries.forEach(applyCachedMeta);
+    }
+
+    function applyCachedMeta(v) {
+      const m = metaCache.get(v.sourceId);
+      if (m) {
+        v.width = m.width;
+        v.height = m.height;
+        v.duration = m.duration;
+        v.probeState = m.probeState;
+      }
+    }
+
+    // 统一扫描执行器（mode: 'full' 全量扫描 | 'unmatched' 仅补扫未匹配）
+    async function runScan(mode) {
+      if (!srcDirHandle || !taskRows.length) return;
+      if (!(await ensurePermission(srcDirHandle, 'read'))) {
+        log('⚠️ 未获得源视频目录读取权限');
+        return;
+      }
+
+      let targetTasks = mode === 'unmatched' ? unmatchedTasks.slice() : taskRows.slice();
+      if (!targetTasks.length) {
+        log('✅ 当前所有 SKU 均已匹配到视频，无需补扫。');
+        return;
+      }
+
+      // 确定起始扫描目录（带 segments 供本机索引增量回写）
+      let startRoots = [{ handle: srcDirHandle, segments: [], relPath: srcDirHandle.name }];
+      if (srcSubDirs.length) {
+        const picked = srcSubDirs.filter(d => d.checked);
+        if (!picked.length) {
+          alert('请至少勾选一个待扫子目录，再开始扫描。');
+          return;
+        }
+        startRoots = picked.map(d => ({ handle: d.handle, segments: [d.name], relPath: `${srcDirHandle.name}/${d.name}` }));
+      }
+
+      scanAbortFlag = false;
+      document.getElementById('autoScanBtn').disabled = true;
+      document.getElementById('rescanMissBtn').disabled = true;
+      document.getElementById('buildIndexBtn').disabled = true;
+      document.getElementById('stopScanBtn').style.display = 'inline-flex';
+
+      const t0 = Date.now();
+      try {
+        const skuItemMap = new Map();
+        for (const t of targetTasks) {
+          if (!skuItemMap.has(t.skuKey)) {
+            skuItemMap.set(t.skuKey, { skuKey: t.skuKey, rawSku: t.sku, regex: buildSkuMatcher(t.sku) });
+          }
+        }
+        const targetSkuItems = Array.from(skuItemMap.values());
+        const targetKeys = targetSkuItems.map(x => x.skuKey);
+
+        // 阶段 1：先 0.05 秒秒查本机索引
+        const dirHits = new Map();
+        const fileHits = new Map();
+        let scannedDirs = 0;
+        let aborted = false;
+
+        let remainingItems = targetSkuItems;
+        if (currentDirIndex && currentDirIndex.items && currentDirIndex.items.length) {
+          setProgress(true, `⚡ 正在秒查本机目录索引（${currentDirIndex.items.length.toLocaleString()} 项）...`, 8);
+          const idxRes = await lookupFromLocalIndex(targetSkuItems);
+          for (const [k, v] of idxRes.dirHits.entries()) dirHits.set(k, v);
+          for (const [k, v] of idxRes.fileHits.entries()) fileHits.set(k, v);
+          if (idxRes.hitSkus.size > 0) {
+            log(`⚡ 本机索引秒命中 ${idxRes.hitSkus.size}/${targetSkuItems.length} 个 SKU（已跳过共享盘遍历）`);
+          }
+          remainingItems = targetSkuItems.filter(it => !idxRes.hitSkus.has(it.skuKey));
+        }
+
+        // 阶段 2：仅对索引未命中的 SKU 实时扫描勾选目录，并将新发现路径增量回写本机索引
+        if (remainingItems.length > 0) {
+          const scopeNames = startRoots.map(r => r.handle.name);
+          const scopeLabel = scopeNames.slice(0, 4).join('、') + (scopeNames.length > 4 ? ` 等${scopeNames.length}个` : '');
+          log(`🔍 ${mode === 'unmatched' ? '【定向补扫未匹配】' : '【实时扫描】'}待查找 ${remainingItems.length} 个 SKU ｜ 范围「${scopeLabel}」（以 SKU 为唯一匹配标准 · 10 路并发 + 命中即停）...`);
+
+          const liveRes = await fastFindTargetVideos(startRoots, remainingItems);
+          scannedDirs = liveRes.scannedDirs;
+          aborted = liveRes.aborted;
+          for (const [k, v] of liveRes.dirHits.entries()) {
+            dirHits.set(k, (dirHits.get(k) || []).concat(v));
+          }
+          for (const [k, v] of liveRes.fileHits.entries()) {
+            fileHits.set(k, (fileHits.get(k) || []).concat(v));
+          }
+          if (liveRes.discoveredItems && liveRes.discoveredItems.length) {
+            await mergeIntoLocalIndex(liveRes.discoveredItems);
+          }
+        }
+
+        if (aborted) {
+          log(`⏹ 已手动停止扫描（已扫 ${scannedDirs} 个目录），正在载入已命中的结果...`);
+        }
+
+        // 仅对命中的 SKU 读取视频 File 对象
+        const skuVideosCache = new Map();
+        for (const tk of targetKeys) {
+          const collected = [];
+          const seenPath = new Set();
+          const addCollected = (arr) => {
+            for (const x of arr) {
+              if (!seenPath.has(x.relPath)) {
+                seenPath.add(x.relPath);
+                collected.push(x);
+              }
+            }
+          };
+
+          if (dirHits.has(tk)) {
+            for (const d of dirHits.get(tk)) addCollected(await collectVideosInDir(d.handle, d.relPath));
+          }
+          if (fileHits.has(tk)) {
+            for (const f of fileHits.get(tk)) {
+              if (!seenPath.has(f.relPath)) {
+                try {
+                  const file = await f.handle.getFile();
+                  seenPath.add(f.relPath);
+                  collected.push({ file, handle: f.handle, relPath: f.relPath });
+                } catch (e) {}
+              }
+            }
+          }
+          skuVideosCache.set(tk, collected);
+        }
+
+        if (mode === 'full') {
+          videoEntries = [];
+        }
+
+        const existingTaskVideoKey = new Set(videoEntries.map(v => `${v.taskId}@@${v.sourceId}`));
+        const newlyAdded = [];
+        let newlyMatchedTaskCount = 0;
+
+        for (const task of targetTasks) {
+          const files = skuVideosCache.get(task.skuKey) || [];
+          if (!files.length) continue;
+          newlyMatchedTaskCount++;
+
+          for (const vf of files) {
+            const sourceId = `${vf.relPath}::${vf.file.size}`;
+            const dedupKey = `${task.id}@@${sourceId}`;
+            if (existingTaskVideoKey.has(dedupKey)) continue;
+            existingTaskVideoKey.add(dedupKey);
+
+            // 若表格第 4 列已有较短的英文产品名（<=60），直接预填为初始标题，否则留空待 AI 生成或人工填写
+            const initTitle = (task.rawTitle && /^[\x20-\x7E]+$/.test(task.rawTitle) && task.rawTitle.length <= TITLE_MAX_LEN)
+              ? task.rawTitle
+              : '';
+
+            const entry = {
+              uid: `v_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+              taskId: task.id,
+              sku: task.sku,
+              skuKey: task.skuKey,
+              shop: task.shop,
+              asins: task.asins.slice(),
+              rawTitle: task.rawTitle || '',
+              sourceId,
+              relPath: vf.relPath,
+              origName: vf.file.name,
+              ext: getExt(vf.file.name),
+              size: vf.file.size,
+              file: vf.file,
+              fileHandle: vf.handle,
+              width: 0,
+              height: 0,
+              duration: 0,
+              probeState: 'pending',
+              selected: vf.file.size <= MAX_BYTES_PER_ZIP, // 单文件超 1.9GB 默认标红提醒
+              title: initTitle,
+              pasted: false
+            };
+            videoEntries.push(entry);
+            newlyAdded.push(entry);
+          }
+        }
+
+        // 重新计算当前仍未匹配的任务清单
+        const matchedTaskIds = new Set(videoEntries.map(v => v.taskId));
+        unmatchedTasks = taskRows.filter(t => !matchedTaskIds.has(t.id));
+
+        // 仅对新命中的视频做合规体检
+        if (newlyAdded.length) {
+          await probeHitVideosMeta(newlyAdded);
+        }
+
+        rematchAllShops();
+        renderAll();
+
+        const sec = ((Date.now() - t0) / 1000).toFixed(1);
+        const remainSkuCnt = new Set(unmatchedTasks.map(t => t.skuKey)).size;
+        log(`✅ ${mode === 'unmatched' ? '定向补扫' : '扫描'}完成（耗时 ${sec} 秒，扫描 ${scannedDirs} 个目录）：本次命中 ${newlyMatchedTaskCount} 条任务（新增 ${newlyAdded.length} 个视频），当前仍有 ${remainSkuCnt} 个 SKU 未匹配。`);
+      } finally {
+        setProgress(false);
+        document.getElementById('stopScanBtn').style.display = 'none';
+        document.getElementById('rescanMissBtn').disabled = false;
+        document.getElementById('buildIndexBtn').disabled = !srcDirHandle;
+        updateActionButtons();
+      }
+    }
+
+    document.getElementById('autoScanBtn').onclick = () => runScan('full');
+    document.getElementById('rescanMissBtn').onclick = () => runScan('unmatched');
+    document.getElementById('rescanMissInlineBtn').onclick = () => runScan('unmatched');
+
+    // =========================================================================
+    // 5. 步骤三：输出目录与双模式偏好（直写目录 / 按店铺分投 + 子路径）
+    // =========================================================================
+    function getDestMode() {
+      return document.getElementById('destModeByShop').checked ? 'byShop' : 'direct';
+    }
+    function getNameMode() {
+      return document.getElementById('nameModeOrig').checked ? 'orig' : 'asin_sku';
+    }
+
+    function updateDestModeUI() {
+      const byShop = getDestMode() === 'byShop';
+      document.getElementById('subPathRow').style.display = byShop ? 'flex' : 'none';
+      try { localStorage.setItem('ccsVideoDestMode', byShop ? 'byShop' : 'direct'); } catch (e) {}
+      if (destDirHandle) {
+        const st = document.getElementById('destDirStatus');
+        st.textContent = byShop
+          ? `已连接：${destDirHandle.name}（${destShopDirs.length}个子目录）`
+          : `直写目录：${destDirHandle.name}`;
+      }
+      renderAll();
+    }
+
+    document.getElementById('destModeDirect').onchange = updateDestModeUI;
+    document.getElementById('destModeByShop').onchange = updateDestModeUI;
+    document.getElementById('destSubPathInput').oninput = function () {
+      try { localStorage.setItem('ccsVideoDestSubPath', this.value.trim()); } catch (e) {}
+    };
+    document.getElementById('nameModeAsinSku').onchange = () => {
+      try { localStorage.setItem('ccsVideoNameMode', 'asin_sku'); } catch (e) {}
+      renderAll();
+    };
+    document.getElementById('nameModeOrig').onchange = () => {
+      try { localStorage.setItem('ccsVideoNameMode', 'orig'); } catch (e) {}
+      renderAll();
+    };
+
+    async function setDestDir(handle) {
+      destDirHandle = handle;
+      await saveSavedHandle('destDir', handle);
+      destShopDirs = [];
+      try {
+        for await (const [name, h] of handle.entries()) {
+          if (h.kind === 'directory' && !name.startsWith('.')) {
+            destShopDirs.push({ name, handle: h });
+          }
+        }
+        destShopDirs.sort((a, b) => a.name.localeCompare(b.name));
+      } catch (e) {}
+
+      const byShop = getDestMode() === 'byShop';
+      const st = document.getElementById('destDirStatus');
+      st.textContent = byShop
+        ? `已连接：${handle.name}（${destShopDirs.length}个子目录）`
+        : `直写目录：${handle.name}`;
+      st.className = 'step-status ok';
+      document.getElementById('restoreDestDirBtn').style.display = 'none';
+      log(`🟣 已选定输出目录「${handle.name}」（模式：${byShop ? '按店铺自动分投，检测到 ' + destShopDirs.length + ' 个子目录' : '直接写入所选目录'}）`);
+      rematchAllShops();
+      renderAll();
+    }
+
+    document.getElementById('pickDestDirBtn').onclick = async () => {
+      if (!HAS_FS_API) { alert('当前浏览器不支持直写本地目录，请使用 Chrome 或 Edge。'); return; }
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        await setDestDir(handle);
+      } catch (e) {
+        if (e.name !== 'AbortError') log('❌ 选择输出目录失败：' + e.message);
+      }
+    };
+
+    document.getElementById('restoreDestDirBtn').onclick = async () => {
+      const saved = await loadSavedHandle('destDir');
+      if (!saved) return;
+      try {
+        if (await ensurePermission(saved, 'readwrite')) await setDestDir(saved);
+      } catch (e) {
+        log('⚠️ 恢复输出目录授权失败，请重新点击「选择输出目录」');
+      }
+    };
+
+    async function ensureNestedDir(rootHandle, subPathStr) {
+      const parts = String(subPathStr || '').split(/[\\/]+/).map(s => s.trim()).filter(Boolean);
+      let cur = rootHandle;
+      for (const p of parts) {
+        cur = await cur.getDirectoryHandle(safeFileName(p), { create: true });
+      }
+      return cur;
+    }
+
+    // =========================================================================
+    // 6. 合规体检判定、跨店同源风控、店铺隔离与双上限自动拆包计算
+    // =========================================================================
+    function getVideoIssues(v) {
+      const issues = [];
+      if (!VIDEO_EXTS.has(v.ext)) issues.push({ level: 'danger', text: `格式不支持 (.${v.ext})` });
+      if (v.size >= MAX_SINGLE_FILE_BYTES) {
+        issues.push({ level: 'danger', text: `超过 5GB 上限 (${formatBytes(v.size)})` });
+      } else if (v.size > MAX_BYTES_PER_ZIP) {
+        issues.push({ level: 'danger', text: `单文件超 1.9GB 单包上限 (${formatBytes(v.size)})` });
+      }
+      if (v.probeState === 'ok') {
+        const shortEdge = Math.min(v.width, v.height);
+        if (shortEdge > 0 && shortEdge < 480) {
+          issues.push({ level: 'warning', text: `分辨率偏低 (${v.width}×${v.height} < 480p)` });
+        }
+      } else if (v.probeState === 'error') {
+        issues.push({ level: 'warning', text: '浏览器无法解析编码(可能为 HEVC/MOV)' });
+      }
+      return issues;
+    }
+
+    function computeCrossShopRisks() {
+      // 统计每个源视频被分配到了哪些不同店铺（仅统计勾选中的视频）
+      const map = new Map(); // sourceId -> { origName, relPath, shops: Set<string>, entries: [] }
+      for (const v of videoEntries) {
+        if (!v.selected) continue;
+        const shopLabel = getEffectiveShopName(v);
+        if (!shopLabel || shopLabel === '未分店铺') continue;
+        if (!map.has(v.sourceId)) {
+          map.set(v.sourceId, { origName: v.origName, relPath: v.relPath, shops: new Set(), entries: [] });
+        }
+        const rec = map.get(v.sourceId);
+        rec.shops.add(shopLabel);
+        rec.entries.push(v);
+      }
+      const risks = new Map();
+      for (const [sid, rec] of map.entries()) {
+        if (rec.shops.size >= 2) {
+          risks.set(sid, rec);
+        }
+      }
+      return risks;
+    }
+
+    function getTaskById(taskId) {
+      return taskRows.find(t => t.id === taskId) || null;
+    }
+
+    function getEffectiveShopName(v) {
+      const t = getTaskById(v.taskId);
+      if (t) return t.matchedShopDir || t.shop || '未分店铺';
+      return v.shop || '未分店铺';
+    }
+
+    function computePackedFileName(v, usedNamesSet) {
+      const ext = v.ext || 'mp4';
+      let base = '';
+      if (getNameMode() === 'orig') {
+        base = safeFileName(v.origName.replace(/\.[^.]+$/, ''));
+      } else {
+        const firstAsin = (v.asins && v.asins.length) ? v.asins[0] : '';
+        base = safeFileName(firstAsin || v.sku);
+      }
+      let candidate = `${base}.${ext}`;
+      let seq = 2;
+      while (usedNamesSet.has(candidate.toLowerCase())) {
+        candidate = `${base}_${seq}.${ext}`;
+        seq++;
+      }
+      usedNamesSet.add(candidate.toLowerCase());
+      return candidate;
+    }
+
+    // 计算「店铺 → 批次 ZIP（≤15 个且 ≤1.9GB）」的完整分包计划
+    function computeBatchPlan() {
+      const shopMap = new Map(); // shopKey -> { shopName, rawShop, matchedShopDir, matchedShopHandle, matchHow, allEntries:[], batches:[] }
+      for (const v of videoEntries) {
+        const task = getTaskById(v.taskId);
+        const shopName = getEffectiveShopName(v);
+        if (!shopMap.has(shopName)) {
+          shopMap.set(shopName, {
+            shopName,
+            rawShop: task ? task.shop : v.shop,
+            matchedShopDir: task ? task.matchedShopDir : '',
+            matchedShopHandle: task ? task.matchedShopHandle : null,
+            matchHow: task ? task.matchHow : 'none',
+            allEntries: [],
+            batches: []
+          });
+        }
+        shopMap.get(shopName).allEntries.push(v);
+      }
+
+      const buckets = Array.from(shopMap.values()).sort((a, b) => a.shopName.localeCompare(b.shopName, 'zh-CN'));
+      const entryBatchInfo = new Map(); // uid -> { zipName, batchIdx, packedName }
+
+      for (const bucket of buckets) {
+        bucket.allEntries.sort((a, b) => a.sku.localeCompare(b.sku, 'zh-CN', { numeric: true }) || a.origName.localeCompare(b.origName));
+        const selectedEntries = bucket.allEntries.filter(v => v.selected && v.size <= MAX_BYTES_PER_ZIP && VIDEO_EXTS.has(v.ext));
+
+        let curBatch = null;
+        let usedNamesInBatch = new Set();
+
+        const flushNewBatch = () => {
+          const idx = bucket.batches.length + 1;
+          const prefix = bucket.shopName === '未分店铺' ? `批量视频_${getTodayDateStr()}` : safeFileName(bucket.shopName);
+          curBatch = {
+            batchNo: idx,
+            zipName: `${prefix}_批次${String(idx).padStart(2, '0')}.zip`,
+            shopName: bucket.shopName,
+            items: [],
+            totalBytes: 0
+          };
+          usedNamesInBatch = new Set();
+          bucket.batches.push(curBatch);
+        };
+
+        for (const v of selectedEntries) {
+          if (!curBatch || curBatch.items.length >= MAX_FILES_PER_ZIP || (curBatch.totalBytes + v.size > MAX_BYTES_PER_ZIP && curBatch.items.length > 0)) {
+            flushNewBatch();
+          }
+          const packedName = computePackedFileName(v, usedNamesInBatch);
+          curBatch.items.push({ entry: v, packedName });
+          curBatch.totalBytes += v.size;
+          entryBatchInfo.set(v.uid, {
+            zipName: curBatch.zipName,
+            batchNo: curBatch.batchNo,
+            packedName
+          });
+        }
+      }
+      return { buckets, entryBatchInfo };
+    }
+
+    // =========================================================================
+    // 7. 渲染：KPI、跨店风险横幅、未匹配清单、视频核对表、粘贴助手
+    // =========================================================================
+    function renderAll() {
+      const crossRisks = computeCrossShopRisks();
+      const { buckets, entryBatchInfo } = computeBatchPlan();
+
+      // 1) KPI 统计
+      const uniqTotalSku = new Set(taskRows.map(t => t.skuKey)).size;
+      const matchedSkuSet = new Set(videoEntries.map(v => v.skuKey));
+      const unmatchedSkuSet = new Set(unmatchedTasks.map(t => t.skuKey));
+      const totalBatches = buckets.reduce((s, b) => s + b.batches.length, 0);
+      const selectedVideosCnt = videoEntries.filter(v => v.selected).length;
+
+      let anomalyCnt = crossRisks.size;
+      for (const v of videoEntries) {
+        if (getVideoIssues(v).length > 0) anomalyCnt++;
+      }
+
+      document.getElementById('kpiTotalSku').textContent = uniqTotalSku;
+      document.getElementById('kpiTotalSub').textContent = `${taskRows.length} 条店铺任务`;
+      document.getElementById('kpiMatchedSku').textContent = matchedSkuSet.size;
+      document.getElementById('kpiMatchedSub').textContent = `${selectedVideosCnt} 个待打包视频 · ${totalBatches} 个 ZIP`;
+      document.getElementById('kpiUnmatchedSku').textContent = unmatchedSkuSet.size;
+      document.getElementById('kpiUnmatchedSub').textContent = unmatchedTasks.length
+        ? `${unmatchedTasks.length} 条任务未找到视频`
+        : (taskRows.length ? '全部 SKU 已命中' : '可勾选旧月份定向补扫');
+      document.getElementById('kpiAnomaly').textContent = anomalyCnt;
+      document.getElementById('kpiAnomalySub').textContent = crossRisks.size
+        ? `含 ${crossRisks.size} 个跨店同源视频预警`
+        : '含跨店同源 / 超限 / 低分辨率';
+
+      // 2) 跨店同源预警横幅
+      const banner = document.getElementById('crossShopBanner');
+      const riskList = document.getElementById('crossShopList');
+      if (crossRisks.size > 0) {
+        banner.classList.add('show');
+        riskList.innerHTML = Array.from(crossRisks.values()).map(r =>
+          `<li>🚨 <strong>${escHtml(r.origName)}</strong>（<code>${escHtml(r.relPath)}</code>）同时分配给了 <strong>${r.shops.size} 个店铺</strong>：${Array.from(r.shops).map(s => `<span class="badge badge-danger">${escHtml(s)}</span>`).join(' ')}</li>`
+        ).join('');
+      } else {
+        banner.classList.remove('show');
+        riskList.innerHTML = '';
+      }
+
+      // 3) 未匹配清单
+      const umCard = document.getElementById('unmatchedCard');
+      const umTbody = document.getElementById('unmatchedTbody');
+      document.getElementById('unmatchedCountBadge').textContent = unmatchedTasks.length;
+      if (unmatchedTasks.length > 0) {
+        umCard.classList.add('show');
+        umTbody.innerHTML = unmatchedTasks.map(t => `
+          <tr>
+            <td class="mono" style="font-weight:600">${escHtml(t.sku)}</td>
+            <td>${escHtml(t.shop || '未分店铺')}</td>
+            <td class="mono">${escHtml(t.asins.join(', ') || '-')}</td>
+            <td>${escHtml(t.rawTitle || '-')}</td>
+            <td><span class="badge badge-warning">未在所选目录中匹配到视频</span></td>
+          </tr>
+        `).join('');
+      } else {
+        umCard.classList.remove('show');
+        umTbody.innerHTML = '';
+      }
+
+      // 4) 刷新店铺筛选下拉框
+      const shopNames = buckets.map(b => b.shopName);
+      ['filterShopSel', 'pasteShopSel'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">${selId === 'pasteShopSel' ? '全部店铺批次' : '全部店铺'}</option>` +
+          shopNames.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+        sel.value = shopNames.includes(prev) ? prev : '';
+      });
+
+      renderVideoBuckets(buckets, entryBatchInfo, crossRisks);
+      renderPasteAssistant(buckets);
+      updateActionButtons();
+    }
+
+    function renderVideoBuckets(buckets, entryBatchInfo, crossRisks) {
+      const container = document.getElementById('bucketContainer');
+      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+      const shopF = document.getElementById('filterShopSel').value;
+      const issueF = document.getElementById('filterIssueSel').value;
+
+      if (!buckets.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>${taskRows.length ? '尚未匹配到视频' : '尚未载入视频任务'}</h3>
+            <p>${taskRows.length ? '请点击步骤②「极速找视频」，或勾选更多旧月份目录后重试。' : '请先在步骤①导入 SKU/店铺/ASIN 表格，并在步骤②连接共享盘源视频目录。'}</p>
+          </div>`;
+        document.getElementById('batchSummaryHint').textContent = '单包严守 ≤15 个视频且 ≤1.9 GB';
+        return;
+      }
+
+      const totalZips = buckets.reduce((s, b) => s + b.batches.length, 0);
+      const totalBytes = buckets.reduce((s, b) => s + b.batches.reduce((x, z) => x + z.totalBytes, 0), 0);
+      document.getElementById('batchSummaryHint').textContent =
+        `共 ${buckets.length} 个店铺 · 自动规划 ${totalZips} 个纯视频 ZIP（总计 ${formatBytes(totalBytes)}）`;
+
+      const byShopMode = getDestMode() === 'byShop';
+      let html = '';
+
+      for (const bucket of buckets) {
+        if (shopF && bucket.shopName !== shopF) continue;
+
+        const filteredEntries = bucket.allEntries.filter(v => {
+          const isCross = crossRisks.has(v.sourceId);
+          const issues = getVideoIssues(v);
+          if (issueF === 'anomaly' && !isCross && issues.length === 0) return false;
+          if (issueF === 'cross' && !isCross) return false;
+          if (kw) {
+            const hay = `${v.sku} ${bucket.shopName} ${v.asins.join(' ')} ${v.origName} ${v.relPath}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          return true;
+        });
+
+        if (!filteredEntries.length) continue;
+
+        const isCollapsed = collapsedShops.has(bucket.shopName);
+        let dirBadge = '';
+        if (byShopMode && destDirHandle && bucket.rawShop) {
+          if (bucket.matchHow === 'exact' || bucket.matchHow === 'partial') {
+            dirBadge = `<span class="badge badge-success">紫鸟目录：${escHtml(bucket.matchedShopDir)} ✓</span>`;
+          } else if (bucket.matchHow === 'fuzzy') {
+            dirBadge = `<span class="badge badge-warning">近似匹配：${escHtml(bucket.matchedShopDir)}</span>`;
+          } else {
+            dirBadge = `<span class="badge badge-danger">未匹配到紫鸟目录</span>`;
+          }
+        }
+
+        const shopSelectHtml = (byShopMode && destShopDirs.length && bucket.rawShop) ? `
+          <select class="shopDirPick" data-rawshop="${escHtml(bucket.rawShop)}" style="max-width:200px" onclick="event.stopPropagation()">
+            <option value="">-- 手动指定紫鸟店铺 --</option>
+            ${destShopDirs.map(d => `<option value="${escHtml(d.name)}" ${bucket.matchedShopDir === d.name ? 'selected' : ''}>${escHtml(d.name)}</option>`).join('')}
+          </select>` : '';
+
+        const batchTags = bucket.batches.map(b =>
+          `<span class="badge badge-primary">${escHtml(b.zipName)}（${b.items.length}个 / ${formatBytes(b.totalBytes)}）</span>`
+        ).join(' ');
+
+        html += `
+          <div class="shop-bucket">
+            <div class="shop-bucket-head" data-shop="${escHtml(bucket.shopName)}">
+              <span style="font-size:14px;width:14px">${isCollapsed ? '▸' : '▾'}</span>
+              <strong style="font-size:13.5px">🏪 ${escHtml(bucket.shopName)}</strong>
+              <span class="badge badge-muted">${bucket.allEntries.length} 个视频</span>
+              ${dirBadge}
+              ${shopSelectHtml}
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-left:auto">${batchTags || '<span class="badge badge-muted">未勾选打包项</span>'}</div>
+            </div>
+            <div class="shop-bucket-body ${isCollapsed ? 'collapsed' : ''}">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:36px">打包</th>
+                    <th>所属批次 ZIP</th>
+                    <th>SKU</th>
+                    <th>变体 ASIN</th>
+                    <th>源视频文件</th>
+                    <th>包内文件名</th>
+                    <th>大小 / 分辨率 / 时长</th>
+                    <th>合规与风控体检</th>
+                    <th style="width:68px">预览</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredEntries.map(v => {
+                    const info = entryBatchInfo.get(v.uid);
+                    const issues = getVideoIssues(v);
+                    const isCross = crossRisks.has(v.sourceId);
+                    const crossRec = crossRisks.get(v.sourceId);
+                    const resText = v.probeState === 'ok' && v.width > 0
+                      ? `${v.width}×${v.height}`
+                      : (v.probeState === 'pending' ? '检测中...' : '未知');
+                    const statusBadges = [];
+                    if (isCross) {
+                      statusBadges.push(`<span class="badge badge-danger" title="同源视频分配给：${escHtml(Array.from(crossRec.shops).join('、'))}">🚨 跨店同源 (${crossRec.shops.size}店)</span>`);
+                    }
+                    issues.forEach(iss => {
+                      statusBadges.push(`<span class="badge badge-${iss.level}">${escHtml(iss.text)}</span>`);
+                    });
+                    if (!statusBadges.length) {
+                      statusBadges.push('<span class="badge badge-success">✅ 合规</span>');
+                    }
+
+                    return `
+                      <tr class="${isCross ? 'row-risk' : ''} ${!v.selected ? 'row-unchecked' : ''}">
+                        <td><input type="checkbox" class="chkVideoSel" data-uid="${escHtml(v.uid)}" ${v.selected ? 'checked' : ''} /></td>
+                        <td class="mono" style="font-size:11.5px;color:var(--teal);font-weight:600">${info ? escHtml(info.zipName) : '<span style="color:var(--t3)">不打包</span>'}</td>
+                        <td class="mono" style="font-weight:600">${escHtml(v.sku)}</td>
+                        <td class="mono" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(v.asins.join(', '))}">${escHtml(v.asins.join(', ') || '-')}</td>
+                        <td style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(v.relPath)}">${escHtml(v.origName)}</td>
+                        <td class="mono" style="font-weight:600;color:var(--t1)">${info ? escHtml(info.packedName) : '-'}</td>
+                        <td class="mono" style="font-size:11.5px;white-space:nowrap">
+                          ${formatBytes(v.size)} · ${resText} · ${formatDuration(v.duration)}
+                        </td>
+                        <td><div style="display:flex;gap:4px;flex-wrap:wrap">${statusBadges.join('')}</div></td>
+                        <td><button class="btn btn-xs btnPreviewVideo" data-uid="${escHtml(v.uid)}">▶ 预览</button></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      container.innerHTML = html || '<div class="empty-state"><h3>没有符合筛选条件的视频</h3><p>请调整搜索关键词或状态筛选。</p></div>';
+      bindVideoTableEvents();
+    }
+
+    function bindVideoTableEvents() {
+      document.querySelectorAll('.shop-bucket-head').forEach(head => {
+        head.onclick = e => {
+          if (['SELECT', 'OPTION', 'BUTTON', 'INPUT'].includes(e.target.tagName)) return;
+          const shop = head.dataset.shop;
+          if (collapsedShops.has(shop)) collapsedShops.delete(shop);
+          else collapsedShops.add(shop);
+          renderAll();
+        };
+      });
+
+      document.querySelectorAll('.chkVideoSel').forEach(chk => {
+        chk.onchange = () => {
+          const v = videoEntries.find(x => x.uid === chk.dataset.uid);
+          if (v) {
+            v.selected = chk.checked;
+            renderAll();
+          }
+        };
+      });
+
+      document.querySelectorAll('.shopDirPick').forEach(sel => {
+        sel.onchange = () => {
+          const rawShop = sel.dataset.rawshop;
+          const hit = destShopDirs.find(d => d.name === sel.value);
+          taskRows.forEach(t => {
+            if (t.shop === rawShop) {
+              t.matchedShopDir = hit ? hit.name : '';
+              t.matchedShopHandle = hit ? hit.handle : null;
+              t.matchHow = hit ? 'exact' : 'not_found';
+            }
+          });
+          renderAll();
+        };
+      });
+
+      document.querySelectorAll('.btnPreviewVideo').forEach(btn => {
+        btn.onclick = () => {
+          const v = videoEntries.find(x => x.uid === btn.dataset.uid);
+          if (!v) return;
+          openVideoPreview(v);
+        };
+      });
+    }
+
+    function openVideoPreview(v) {
+      if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
+      previewUrl = URL.createObjectURL(v.file);
+      document.getElementById('vpTitle').textContent = `${v.sku} · ${v.origName}`;
+      document.getElementById('vpMeta').textContent =
+        `路径：${v.relPath} ｜ 大小：${formatBytes(v.size)} ｜ 分辨率：${v.width ? v.width + '×' + v.height : '未知'} ｜ 时长：${formatDuration(v.duration)}`;
+      const player = document.getElementById('vpPlayer');
+      player.src = previewUrl;
+      document.getElementById('videoPreviewModal').classList.add('show');
+    }
+
+    function closeVideoPreview() {
+      const player = document.getElementById('vpPlayer');
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
+      document.getElementById('videoPreviewModal').classList.remove('show');
+    }
+    document.getElementById('vpCloseBtn').onclick = closeVideoPreview;
+    document.getElementById('videoPreviewModal').onclick = e => {
+      if (e.target.id === 'videoPreviewModal') closeVideoPreview();
+    };
+
+    // =========================================================================
+    // 8. 渲染亚马逊后台粘贴助手 + AI 批量生成 ≤60 字符英文标题
+    // =========================================================================
+    function getAsinSeparator() {
+      const val = document.getElementById('asinSepSel').value;
+      return val === '\\n' ? '\n' : val;
+    }
+
+    function renderPasteAssistant(buckets) {
+      const container = document.getElementById('pasteContainer');
+      const shopF = document.getElementById('pasteShopSel').value;
+      const sep = getAsinSeparator();
+
+      const allBatches = [];
+      for (const b of buckets) {
+        if (shopF && b.shopName !== shopF) continue;
+        for (const batch of b.batches) {
+          allBatches.push(batch);
+        }
+      }
+
+      if (!allBatches.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>暂无可粘贴的视频批次</h3>
+            <p>扫描匹配并勾选视频后，这里会按「店铺 → 批次 ZIP」顺序自动生成每批 ≤15 条填表卡片。</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = allBatches.map(batch => {
+        const doneCnt = batch.items.filter(it => it.entry.pasted).length;
+        return `
+          <div class="paste-batch-card">
+            <div class="paste-batch-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong>🏪 ${escHtml(batch.shopName)}</strong>
+                <span class="badge badge-primary mono">${escHtml(batch.zipName)}</span>
+                <span class="badge badge-muted">${batch.items.length} 个视频 · ${formatBytes(batch.totalBytes)}</span>
+                <span class="badge ${doneCnt === batch.items.length ? 'badge-success' : 'badge-muted'}">已粘贴 ${doneCnt}/${batch.items.length}</span>
+              </div>
+              <button class="btn btn-xs btnAiBatch" data-zip="${escHtml(batch.zipName)}">✨ 仅本批 AI 生成标题</button>
+            </div>
+            <div class="paste-grid">
+              ${batch.items.map((it, idx) => {
+                const v = it.entry;
+                const asinJoined = v.asins.join(sep);
+                const len = (v.title || '').length;
+                const isOver = len > TITLE_MAX_LEN;
+                return `
+                  <div class="paste-item ${v.pasted ? 'done' : ''}" data-uid="${escHtml(v.uid)}">
+                    <div class="paste-item-top">
+                      <span class="paste-idx">${idx + 1}</span>
+                      <span class="paste-file mono" title="${escHtml(it.packedName)}">${escHtml(it.packedName)}</span>
+                      <label style="font-size:11.5px;color:var(--t2);display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                        <input type="checkbox" class="chkPasted" data-uid="${escHtml(v.uid)}" ${v.pasted ? 'checked' : ''} /> 已填
+                      </label>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--t3);display:flex;gap:8px;flex-wrap:wrap">
+                      <span>SKU: <b style="color:var(--t1)">${escHtml(v.sku)}</b></span>
+                      <span>${v.width ? `${v.width}×${v.height}` : ''} ${formatDuration(v.duration)}</span>
+                      ${v.rawTitle ? `<span title="${escHtml(v.rawTitle)}" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">品名: ${escHtml(v.rawTitle)}</span>` : ''}
+                    </div>
+                    <div class="paste-row">
+                      <span class="paste-label">ASIN</span>
+                      <div class="paste-asin-box mono" title="${escHtml(asinJoined || '无 ASIN')}">${escHtml(v.asins.join(', ') || '（未填 ASIN）')}</div>
+                      <button class="btn btn-xs btnCopyAsin" data-uid="${escHtml(v.uid)}" ${!v.asins.length ? 'disabled' : ''}>📋 复制 ASIN</button>
+                    </div>
+                    <div class="paste-row" style="align-items:flex-start">
+                      <span class="paste-label" style="padding-top:6px">标题</span>
+                      <div class="title-input-wrap">
+                        <input type="text" class="title-input ${isOver ? 'over' : ''}" data-uid="${escHtml(v.uid)}" value="${escHtml(v.title || '')}" placeholder="输入或点右侧 AI 生成 ≤60 字符英文标题" />
+                        <div class="title-meta">
+                          <span class="titleCnt ${isOver ? 'over-cnt' : ''}">${len} / ${TITLE_MAX_LEN} 字符${isOver ? '（超出亚马逊 60 字限制！）' : ''}</span>
+                          <div style="display:flex;gap:5px">
+                            <button class="btn btn-xs btnAiSingle" data-uid="${escHtml(v.uid)}" title="AI 单条生成/重写">✨ AI</button>
+                            <button class="btn btn-xs btn-primary btnCopyTitle" data-uid="${escHtml(v.uid)}">📋 复制标题</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bindPasteEvents();
+    }
+
+    function bindPasteEvents() {
+      document.querySelectorAll('.chkPasted').forEach(chk => {
+        chk.onchange = () => {
+          const v = videoEntries.find(x => x.uid === chk.dataset.uid);
+          if (v) {
+            v.pasted = chk.checked;
+            chk.closest('.paste-item').classList.toggle('done', v.pasted);
+          }
+        };
+      });
+
+      document.querySelectorAll('.btnCopyAsin').forEach(btn => {
+        btn.onclick = () => {
+          const v = videoEntries.find(x => x.uid === btn.dataset.uid);
+          if (!v || !v.asins.length) return;
+          copyText(v.asins.join(getAsinSeparator()), btn);
+        };
+      });
+
+      document.querySelectorAll('.title-input').forEach(inp => {
+        inp.oninput = () => {
+          const v = videoEntries.find(x => x.uid === inp.dataset.uid);
+          if (!v) return;
+          v.title = inp.value;
+          const len = v.title.length;
+          const isOver = len > TITLE_MAX_LEN;
+          inp.classList.toggle('over', isOver);
+          const cntEl = inp.closest('.title-input-wrap').querySelector('.titleCnt');
+          if (cntEl) {
+            cntEl.textContent = `${len} / ${TITLE_MAX_LEN} 字符${isOver ? '（超出亚马逊 60 字限制！）' : ''}`;
+            cntEl.classList.toggle('over-cnt', isOver);
+          }
+        };
+      });
+
+      document.querySelectorAll('.btnCopyTitle').forEach(btn => {
+        btn.onclick = () => {
+          const v = videoEntries.find(x => x.uid === btn.dataset.uid);
+          if (!v || !v.title.trim()) { alert('该视频尚未填写标题，可先点击 AI 生成。'); return; }
+          if (v.title.trim().length > TITLE_MAX_LEN) {
+            if (!confirm(`当前标题共 ${v.title.trim().length} 字符，超出亚马逊 60 字符限制，仍要复制吗？`)) return;
+          }
+          copyText(v.title.trim(), btn);
+        };
+      });
+
+      document.querySelectorAll('.btnAiSingle').forEach(btn => {
+        btn.onclick = () => {
+          const v = videoEntries.find(x => x.uid === btn.dataset.uid);
+          if (v) generateTitlesWithAI([v]);
+        };
+      });
+
+      document.querySelectorAll('.btnAiBatch').forEach(btn => {
+        btn.onclick = () => {
+          const zipName = btn.dataset.zip;
+          const { buckets } = computeBatchPlan();
+          for (const b of buckets) {
+            const hit = b.batches.find(x => x.zipName === zipName);
+            if (hit) {
+              generateTitlesWithAI(hit.items.map(i => i.entry));
+              break;
+            }
+          }
+        };
+      });
+    }
+
+    // 规范化并严格截断到 ≤60 字符（尽量在单词边界处截断）
+    function sanitizeAmazonVideoTitle(raw) {
+      let s = String(raw || '')
+        .replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, '')
+        .replace(/[\r\n\t]+/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      if (s.length <= TITLE_MAX_LEN) return s;
+      const cut = s.slice(0, TITLE_MAX_LEN);
+      const lastSpace = cut.lastIndexOf(' ');
+      return (lastSpace > 32 ? cut.slice(0, lastSpace) : cut).trim();
+    }
+
+    // 复用全站共享 AI 底座 window.CCSAI.chat() 批量生成 ≤60 字符英文标题
+    async function generateTitlesWithAI(targetEntries) {
+      if (!window.CCSAI) {
+        alert('未加载全站共享 AI 底座（ai-client.js）');
+        return;
+      }
+      if (!window.CCSAI.isConfigured()) {
+        log('⚠️ 尚未配置 AI 模型，正在打开全站 AI 配置弹窗...');
+        window.CCSAI.openConfig();
+        return;
+      }
+      if (!targetEntries.length) {
+        alert('没有需要生成标题的视频条目。');
+        return;
+      }
+
+      aiAbortController = new AbortController();
+      document.getElementById('aiGenEmptyBtn').disabled = true;
+      document.getElementById('aiGenAllBtn').disabled = true;
+      document.getElementById('aiStopBtn').style.display = 'inline-flex';
+
+      const CHUNK_SIZE = 10;
+      let done = 0, successCnt = 0;
+
+      try {
+        for (let i = 0; i < targetEntries.length; i += CHUNK_SIZE) {
+          if (aiAbortController.signal.aborted) break;
+          const chunk = targetEntries.slice(i, i + CHUNK_SIZE);
+          setProgress(true, `AI 正在生成英文视频标题 (${done}/${targetEntries.length})...`, (done / targetEntries.length) * 100);
+
+          const payload = chunk.map(v => ({
+            id: v.uid,
+            sku: v.sku,
+            product_name: v.rawTitle || '',
+            video_filename: v.origName.replace(/\.[^.]+$/, '')
+          }));
+
+          const messages = [
+            {
+              role: 'system',
+              content:
+                'You are an Amazon Seller Central video compliance specialist. ' +
+                'Generate concise, natural, high-converting English product video titles for Amazon listings. ' +
+                'STRICT RULES:\n' +
+                '1. Every title MUST be 100% English and STRICTLY <= 60 characters (including spaces), ideally 35-58 characters.\n' +
+                '2. No quotation marks, no emojis, no SKU codes unless no product info exists, no promotional claims (Best, #1, Cheap, Free, Discount, Hot Sale).\n' +
+                '3. Return ONLY a valid JSON array with exact format: [{"id":"...","title":"..."}] and nothing else.'
+            },
+            {
+              role: 'user',
+              content: `Generate Amazon product video titles (<=60 chars each) for these items:\n${JSON.stringify(payload)}`
+            }
+          ];
+
+          const res = await window.CCSAI.chat(messages, {
+            temperature: 0.35,
+            maxTokens: 1200,
+            signal: aiAbortController.signal
+          });
+
+          const text = String(res.content || '').trim();
+          const jsonMatch = text.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            const arr = JSON.parse(jsonMatch[0]);
+            for (const item of arr) {
+              const target = chunk.find(v => v.uid === item.id);
+              if (target && item.title) {
+                target.title = sanitizeAmazonVideoTitle(item.title);
+                successCnt++;
+              }
+            }
+          }
+          done += chunk.length;
+          renderPasteAssistant(computeBatchPlan().buckets);
+        }
+        log(`✨ AI 标题生成完成：成功生成 ${successCnt}/${targetEntries.length} 条 ≤60 字符英文标题。`);
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          log('⏹ 已手动停止 AI 标题生成。');
+        } else {
+          log('❌ AI 标题生成失败：' + (err.message || err));
+          alert('AI 标题生成失败：' + (err.message || err));
+        }
+      } finally {
+        setProgress(false);
+        aiAbortController = null;
+        document.getElementById('aiGenEmptyBtn').disabled = false;
+        document.getElementById('aiGenAllBtn').disabled = false;
+        document.getElementById('aiStopBtn').style.display = 'none';
+      }
+    }
+
+    document.getElementById('aiGenEmptyBtn').onclick = () => {
+      const targets = videoEntries.filter(v => v.selected && (!v.title.trim() || v.title.trim().length > TITLE_MAX_LEN));
+      if (!targets.length) {
+        alert('所有已勾选视频均已有合规（≤60 字）标题；如需重写请点「AI 全部重生成」。');
+        return;
+      }
+      generateTitlesWithAI(targets);
+    };
+    document.getElementById('aiGenAllBtn').onclick = () => {
+      const targets = videoEntries.filter(v => v.selected);
+      generateTitlesWithAI(targets);
+    };
+    document.getElementById('aiStopBtn').onclick = () => {
+      if (aiAbortController) aiAbortController.abort();
+    };
+
+    // =========================================================================
+    // 9. 自研零依赖流式 ZIP STORE（无压缩）引擎（防 1~2GB 大包爆内存）
+    // =========================================================================
+    const CRC32_TABLE = (() => {
+      const tbl = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        tbl[i] = c >>> 0;
+      }
+      return tbl;
+    })();
+
+    function crc32Update(crc, u8) {
+      let c = crc >>> 0;
+      for (let i = 0; i < u8.length; i++) {
+        c = CRC32_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+      }
+      return c >>> 0;
+    }
+
+    function getDosDateTime(ts) {
+      const d = new Date(ts || Date.now());
+      const yr = Math.max(1980, d.getFullYear());
+      const dosTime = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() >> 1) & 0x1F);
+      const dosDate = (((yr - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+      return { dosTime, dosDate };
+    }
+
+    const UTF8_ENC = new TextEncoder();
+
+    function makeLocalHeader(nameBytes, flags, dosTime, dosDate, crc32, size) {
+      const buf = new ArrayBuffer(30 + nameBytes.length);
+      const dv = new DataView(buf);
+      dv.setUint32(0, 0x04034B50, true);
+      dv.setUint16(4, 20, true);       // version needed 2.0
+      dv.setUint16(6, flags, true);
+      dv.setUint16(8, 0, true);        // STORE (no compression)
+      dv.setUint16(10, dosTime, true);
+      dv.setUint16(12, dosDate, true);
+      dv.setUint32(14, crc32 >>> 0, true);
+      dv.setUint32(18, size >>> 0, true);
+      dv.setUint32(22, size >>> 0, true);
+      dv.setUint16(26, nameBytes.length, true);
+      dv.setUint16(28, 0, true);
+      new Uint8Array(buf, 30).set(nameBytes);
+      return new Uint8Array(buf);
+    }
+
+    function makeDataDescriptor(crc32, size) {
+      const buf = new ArrayBuffer(16);
+      const dv = new DataView(buf);
+      dv.setUint32(0, 0x08074B50, true);
+      dv.setUint32(4, crc32 >>> 0, true);
+      dv.setUint32(8, size >>> 0, true);
+      dv.setUint32(12, size >>> 0, true);
+      return new Uint8Array(buf);
+    }
+
+    function makeCentralDirAndEocd(records, cdOffset) {
+      let cdSize = 0;
+      for (const r of records) cdSize += 46 + r.nameBytes.length;
+      const buf = new ArrayBuffer(cdSize + 22);
+      const dv = new DataView(buf);
+      const out = new Uint8Array(buf);
+      let pos = 0;
+
+      for (const r of records) {
+        dv.setUint32(pos, 0x02014B50, true);
+        dv.setUint16(pos + 4, 20, true);          // version made by
+        dv.setUint16(pos + 6, 20, true);          // version needed
+        dv.setUint16(pos + 8, r.flags, true);
+        dv.setUint16(pos + 10, 0, true);          // STORE
+        dv.setUint16(pos + 12, r.dosTime, true);
+        dv.setUint16(pos + 14, r.dosDate, true);
+        dv.setUint32(pos + 16, r.crc32 >>> 0, true);
+        dv.setUint32(pos + 20, r.size >>> 0, true);
+        dv.setUint32(pos + 24, r.size >>> 0, true);
+        dv.setUint16(pos + 28, r.nameBytes.length, true);
+        dv.setUint16(pos + 30, 0, true);          // extra len
+        dv.setUint16(pos + 32, 0, true);          // comment len
+        dv.setUint16(pos + 34, 0, true);          // disk start
+        dv.setUint16(pos + 36, 0, true);          // internal attr
+        dv.setUint32(pos + 38, 0, true);          // external attr
+        dv.setUint32(pos + 42, r.offset >>> 0, true);
+        out.set(r.nameBytes, pos + 46);
+        pos += 46 + r.nameBytes.length;
+      }
+
+      // EOCD
+      dv.setUint32(pos, 0x06054B50, true);
+      dv.setUint16(pos + 4, 0, true);
+      dv.setUint16(pos + 6, 0, true);
+      dv.setUint16(pos + 8, records.length, true);
+      dv.setUint16(pos + 10, records.length, true);
+      dv.setUint32(pos + 12, cdSize >>> 0, true);
+      dv.setUint32(pos + 16, cdOffset >>> 0, true);
+      dv.setUint16(pos + 20, 0, true);
+      return out;
+    }
+
+    // 方式 A：单遍 4MB 分块流式直写目标目录（内存峰值 < 20MB）
+    async function writeStreamingZipToDir(targetDirHandle, zipName, batchItems, onBytes) {
+      const fileHandle = await targetDirHandle.getFileHandle(zipName, { create: true });
+      const writable = await fileHandle.createWritable();
+      const records = [];
+      let offset = 0;
+
+      try {
+        for (const it of batchItems) {
+          const file = it.entry.file;
+          const nameBytes = UTF8_ENC.encode(it.packedName);
+          const { dosTime, dosDate } = getDosDateTime(file.lastModified);
+          const flags = 0x0808; // bit 3 (Data Descriptor) + bit 11 (UTF-8)
+          const localHeader = makeLocalHeader(nameBytes, flags, dosTime, dosDate, 0, 0);
+
+          const entryOffset = offset;
+          await writable.write(localHeader);
+          offset += localHeader.byteLength;
+
+          let crc = 0xFFFFFFFF;
+          for (let pos = 0; pos < file.size; pos += STREAM_CHUNK_BYTES) {
+            const sliceBuf = await file.slice(pos, Math.min(file.size, pos + STREAM_CHUNK_BYTES)).arrayBuffer();
+            const chunk = new Uint8Array(sliceBuf);
+            crc = crc32Update(crc, chunk);
+            await writable.write(chunk);
+            offset += chunk.byteLength;
+            if (onBytes) onBytes(chunk.byteLength, it.packedName);
+          }
+          crc = (crc ^ 0xFFFFFFFF) >>> 0;
+
+          const dd = makeDataDescriptor(crc, file.size);
+          await writable.write(dd);
+          offset += dd.byteLength;
+
+          records.push({ nameBytes, flags, dosTime, dosDate, crc32: crc, size: file.size, offset: entryOffset });
+        }
+
+        const tail = makeCentralDirAndEocd(records, offset);
+        await writable.write(tail);
+        offset += tail.byteLength;
+        await writable.close();
+        return offset;
+      } catch (err) {
+        try { await writable.abort(); } catch (e) {}
+        throw err;
+      }
+    }
+
+    // 方式 B：普通浏览器下载兜底（流式算 CRC32 + 原生 Blob 零拷贝拼接 File，不占 JS 堆内存）
+    async function buildZeroCopyZipBlob(batchItems, onBytes) {
+      const parts = [];
+      const records = [];
+      let offset = 0;
+
+      for (const it of batchItems) {
+        const file = it.entry.file;
+        const nameBytes = UTF8_ENC.encode(it.packedName);
+        const { dosTime, dosDate } = getDosDateTime(file.lastModified);
+        const flags = 0x0800; // UTF-8
+
+        let crc = 0xFFFFFFFF;
+        for (let pos = 0; pos < file.size; pos += STREAM_CHUNK_BYTES) {
+          const sliceBuf = await file.slice(pos, Math.min(file.size, pos + STREAM_CHUNK_BYTES)).arrayBuffer();
+          const chunk = new Uint8Array(sliceBuf);
+          crc = crc32Update(crc, chunk);
+          if (onBytes) onBytes(chunk.byteLength, it.packedName);
+        }
+        crc = (crc ^ 0xFFFFFFFF) >>> 0;
+
+        const localHeader = makeLocalHeader(nameBytes, flags, dosTime, dosDate, crc, file.size);
+        const entryOffset = offset;
+        parts.push(localHeader, file);
+        offset += localHeader.byteLength + file.size;
+        records.push({ nameBytes, flags, dosTime, dosDate, crc32: crc, size: file.size, offset: entryOffset });
+      }
+
+      const tail = makeCentralDirAndEocd(records, offset);
+      parts.push(tail);
+      return new Blob(parts, { type: 'application/zip' });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+    }
+
+    // 打包前风控与完整性校验
+    function validateBeforePack(requireShopDir) {
+      const { buckets } = computeBatchPlan();
+      const nonEmptyBuckets = buckets.filter(b => b.batches.length > 0);
+      if (!nonEmptyBuckets.length) {
+        alert('当前没有可打包的合规视频，请先扫描并勾选视频。');
+        return null;
+      }
+
+      const crossRisks = computeCrossShopRisks();
+      if (crossRisks.size > 0) {
+        const ok = confirm(
+          `🚨 多店铺防关联强预警：\n检测到 ${crossRisks.size} 个源视频被同时分配给了多个不同店铺！\n\n` +
+          `请确认这些视频属于同品牌授权，否则存在关联风险。\n点击「确定」继续打包，点击「取消」返回去重。`
+        );
+        if (!ok) return null;
+      }
+
+      if (requireShopDir) {
+        const missShops = nonEmptyBuckets.filter(b => !b.matchedShopHandle);
+        if (missShops.length) {
+          const names = missShops.map(b => b.shopName).join('、');
+          log(`❌ 按店铺分投失败：以下店铺未匹配到紫鸟文件夹：${names}`);
+          alert(`以下店铺未匹配到紫鸟文件夹，请在店铺卡片头部下拉手动指定后再写入：\n${names}`);
+          return null;
+        }
+      }
+      return nonEmptyBuckets;
+    }
+
+    // 方式 0（推荐）：4MB 分块流式直写纯视频到批次子文件夹（免打包、免解压，亚马逊后台 Ctrl+A 全选即传）
+    async function writeStreamFileToDir(dirHandle, filename, file, onBytes) {
+      const fh = await dirHandle.getFileHandle(filename, { create: true });
+      const writable = await fh.createWritable();
+      try {
+        for (let pos = 0; pos < file.size; pos += STREAM_CHUNK_BYTES) {
+          const sliceBuf = await file.slice(pos, Math.min(file.size, pos + STREAM_CHUNK_BYTES)).arrayBuffer();
+          const chunk = new Uint8Array(sliceBuf);
+          await writable.write(chunk);
+          if (onBytes) onBytes(chunk.byteLength, filename);
+        }
+        await writable.close();
+      } catch (err) {
+        try { await writable.abort(); } catch (e) {}
+        throw err;
+      }
+    }
+
+    // 🚀 推荐：直接输出纯视频批次文件夹（按店铺隔离，每批 ≤15 个且 ≤1.9GB，免解压）
+    document.getElementById('writeFolderBtn').onclick = async () => {
+      if (!HAS_FS_API) {
+        alert('当前浏览器不支持直写本地目录，请使用 Chrome/Edge，或点击「下载 ZIP」后解压上传。');
+        return;
+      }
+      if (!destDirHandle) {
+        alert('请先在步骤③点击「选择输出目录」。');
+        return;
+      }
+      if (!(await ensurePermission(destDirHandle, 'readwrite'))) {
+        log('⚠️ 未获得输出目录写入权限');
+        return;
+      }
+
+      const byShopMode = getDestMode() === 'byShop';
+      const buckets = validateBeforePack(byShopMode);
+      if (!buckets) return;
+
+      const subPathStr = byShopMode ? document.getElementById('destSubPathInput').value.trim() : '';
+      const grandBytes = buckets.reduce((s, b) => s + b.batches.reduce((x, z) => x + z.totalBytes, 0), 0);
+      let writtenBytes = 0, folderDone = 0, fileDone = 0;
+
+      document.getElementById('writeFolderBtn').disabled = true;
+      document.getElementById('writeZipBtn').disabled = true;
+      document.getElementById('downloadZipBtn').disabled = true;
+
+      try {
+        for (const bucket of buckets) {
+          const baseDir = byShopMode ? bucket.matchedShopHandle : destDirHandle;
+          const parentDir = subPathStr ? await ensureNestedDir(baseDir, subPathStr) : baseDir;
+
+          for (const batch of bucket.batches) {
+            const folderName = batch.zipName.replace(/\.zip$/i, '');
+            const batchDir = await parentDir.getDirectoryHandle(folderName, { create: true });
+            const targetLabel = byShopMode
+              ? (subPathStr ? `${bucket.shopName}/${subPathStr}/${folderName}` : `${bucket.shopName}/${folderName}`)
+              : `${destDirHandle.name}/${folderName}`;
+
+            for (const it of batch.items) {
+              await writeStreamFileToDir(batchDir, it.packedName, it.entry.file, (delta, fname) => {
+                writtenBytes += delta;
+                setProgress(true, `直写纯视频 ${targetLabel}/${fname} (${formatBytes(writtenBytes)} / ${formatBytes(grandBytes)})`, (writtenBytes / Math.max(1, grandBytes)) * 100);
+              });
+              fileDone++;
+            }
+            folderDone++;
+            log(`✅ 已直写纯视频批次文件夹【${targetLabel}/】：共 ${batch.items.length} 个视频（${formatBytes(batch.totalBytes)}），亚马逊后台打开该文件夹 Ctrl+A 全选上传即可`);
+          }
+        }
+        setProgress(false);
+        log(`🎉 全部完成！共输出 ${folderDone} 个纯视频批次文件夹（${fileDone} 个 .mp4/.mov 视频），免解压可直接去亚马逊后台 Ctrl+A 全选上传。`);
+        alert(`已完成！共输出 ${folderDone} 个纯视频批次文件夹（${fileDone} 个视频）。\n\n前往亚马逊后台点击上传视频，进入对应批次文件夹按 Ctrl+A 全选即可直接上传！`);
+      } catch (err) {
+        setProgress(false);
+        log('❌ 直写批次视频文件夹失败：' + err.message);
+        alert('直写失败：' + err.message);
+      } finally {
+        document.getElementById('writeFolderBtn').disabled = false;
+        document.getElementById('writeZipBtn').disabled = false;
+        document.getElementById('downloadZipBtn').disabled = false;
+      }
+    };
+
+    // 📦 备选：流式打包 ZIP 并直写输出目录
+    document.getElementById('writeZipBtn').onclick = async () => {
+      if (!HAS_FS_API) {
+        alert('当前浏览器不支持直写本地目录，请使用 Chrome/Edge，或点击「打包下载 ZIP」。');
+        return;
+      }
+      if (!destDirHandle) {
+        alert('请先在步骤③点击「选择输出目录」。');
+        return;
+      }
+      if (!(await ensurePermission(destDirHandle, 'readwrite'))) {
+        log('⚠️ 未获得输出目录写入权限');
+        return;
+      }
+
+      const byShopMode = getDestMode() === 'byShop';
+      const buckets = validateBeforePack(byShopMode);
+      if (!buckets) return;
+
+      const subPathStr = byShopMode ? document.getElementById('destSubPathInput').value.trim() : '';
+      const grandBytes = buckets.reduce((s, b) => s + b.batches.reduce((x, z) => x + z.totalBytes, 0), 0);
+      let writtenBytes = 0, zipDone = 0;
+
+      document.getElementById('writeZipBtn').disabled = true;
+      document.getElementById('downloadZipBtn').disabled = true;
+
+      try {
+        for (const bucket of buckets) {
+          const baseDir = byShopMode ? bucket.matchedShopHandle : destDirHandle;
+          const targetDir = subPathStr ? await ensureNestedDir(baseDir, subPathStr) : baseDir;
+
+          for (const batch of bucket.batches) {
+            const targetLabel = byShopMode
+              ? (subPathStr ? `${bucket.shopName}/${subPathStr}/${batch.zipName}` : `${bucket.shopName}/${batch.zipName}`)
+              : `${destDirHandle.name}/${batch.zipName}`;
+
+            const finalSize = await writeStreamingZipToDir(targetDir, batch.zipName, batch.items, (delta, fname) => {
+              writtenBytes += delta;
+              setProgress(true, `流式写入 ${targetLabel} · ${fname} (${formatBytes(writtenBytes)} / ${formatBytes(grandBytes)})`, (writtenBytes / Math.max(1, grandBytes)) * 100);
+            });
+            zipDone++;
+            log(`✅ 已流式直写【${targetLabel}】：${batch.items.length} 个纯视频（STORE 无压缩），大小 ${formatBytes(finalSize)}`);
+          }
+        }
+        setProgress(false);
+        log(`🎉 全部完成！共流式写入 ${zipDone} 个纯视频 ZIP 包，可直接前往亚马逊后台上传。`);
+        alert(`已完成！共流式直写 ${zipDone} 个纯视频 ZIP 包到目标目录。`);
+      } catch (err) {
+        setProgress(false);
+        log('❌ 流式写入失败：' + err.message);
+        alert('流式写入失败：' + err.message);
+      } finally {
+        document.getElementById('writeZipBtn').disabled = false;
+        document.getElementById('downloadZipBtn').disabled = false;
+      }
+    };
+
+    // 📦 零拷贝打包下载 ZIP（兜底）
+    document.getElementById('downloadZipBtn').onclick = async () => {
+      const buckets = validateBeforePack(false);
+      if (!buckets) return;
+
+      const grandBytes = buckets.reduce((s, b) => s + b.batches.reduce((x, z) => x + z.totalBytes, 0), 0);
+      let processedBytes = 0, zipDone = 0;
+
+      document.getElementById('writeZipBtn').disabled = true;
+      document.getElementById('downloadZipBtn').disabled = true;
+
+      try {
+        for (const bucket of buckets) {
+          for (const batch of bucket.batches) {
+            const blob = await buildZeroCopyZipBlob(batch.items, (delta, fname) => {
+              processedBytes += delta;
+              setProgress(true, `校验封装 ${batch.zipName} · ${fname} (${formatBytes(processedBytes)} / ${formatBytes(grandBytes)})`, (processedBytes / Math.max(1, grandBytes)) * 100);
+            });
+            triggerDownload(blob, batch.zipName);
+            zipDone++;
+            log(`✅ 已触发下载：${batch.zipName}（${batch.items.length} 个纯视频，${formatBytes(blob.size)}）`);
+            await new Promise(r => setTimeout(r, 350));
+          }
+        }
+        setProgress(false);
+      } catch (err) {
+        setProgress(false);
+        log('❌ 打包下载失败：' + err.message);
+      } finally {
+        document.getElementById('writeZipBtn').disabled = false;
+        document.getElementById('downloadZipBtn').disabled = false;
+      }
+    };
+
+    // =========================================================================
+    // 10. 导出完整对照报告 .xlsx（放在 ZIP 外，含已匹配与未匹配无视频）
+    // =========================================================================
+    document.getElementById('exportReportBtn').onclick = () => {
+      if (!taskRows.length) {
+        alert('请先导入表格。');
+        return;
+      }
+      const crossRisks = computeCrossShopRisks();
+      const { entryBatchInfo } = computeBatchPlan();
+
+      const rows = [[
+        '匹配状态', '店铺文件夹', '紫鸟匹配目录', '所属批次ZIP', 'SKU', '全部ASIN',
+        '源视频文件名', '源视频路径', '包内文件名', '文件大小', '分辨率', '时长',
+        '合规体检', '跨店同源预警', '产品名称(原表)', '最终视频标题(≤60字)'
+      ]];
+
+      // 1) 已匹配明细
+      for (const v of videoEntries) {
+        const task = getTaskById(v.taskId);
+        const info = entryBatchInfo.get(v.uid);
+        const issues = getVideoIssues(v);
+        const crossRec = crossRisks.get(v.sourceId);
+        rows.push([
+          v.selected ? '已匹配(待打包)' : '已匹配(已取消勾选)',
+          v.shop || '',
+          task ? task.matchedShopDir : '',
+          info ? info.zipName : '',
+          v.sku,
+          v.asins.join(', '),
+          v.origName,
+          v.relPath,
+          info ? info.packedName : '',
+          formatBytes(v.size),
+          v.width > 0 ? `${v.width}x${v.height}` : '',
+          formatDuration(v.duration),
+          issues.length ? issues.map(i => i.text).join('；') : '合规',
+          crossRec ? `跨店同源(${Array.from(crossRec.shops).join('、')})` : '',
+          v.rawTitle || '',
+          v.title || ''
+        ]);
+      }
+
+      // 2) 未匹配（无视频）明细
+      for (const t of unmatchedTasks) {
+        rows.push([
+          '未匹配(无视频)',
+          t.shop || '',
+          t.matchedShopDir || '',
+          '',
+          t.sku,
+          t.asins.join(', '),
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '未在所选目录中匹配到视频',
+          '',
+          t.rawTitle || '',
+          ''
+        ]);
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 16 }, { wch: 22 }, { wch: 22 }, { wch: 24 }, { wch: 16 }, { wch: 24 },
+        { wch: 26 }, { wch: 36 }, { wch: 24 }, { wch: 12 }, { wch: 12 }, { wch: 10 },
+        { wch: 24 }, { wch: 26 }, { wch: 24 }, { wch: 40 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '批量传视频对照报告');
+      const fname = `批量传视频_对照报告_${getTodayDateStr()}.xlsx`;
+      XLSX.writeFile(wb, fname);
+      log(`📄 已导出完整对照报告（含已匹配 ${videoEntries.length} 条 + 未匹配 ${unmatchedTasks.length} 条）：${fname}`);
+    };
+
+    // =========================================================================
+    // 11. 顶部 Tab、未匹配面板、筛选与 AI 状态同步
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    document.getElementById('copyUnmatchedBtn').onclick = function () {
+      const uniq = [...new Set(unmatchedTasks.map(t => t.sku))];
+      if (!uniq.length) return;
+      copyText(uniq.join('\n'), this);
+      log(`📋 已复制 ${uniq.length} 个未匹配 SKU 到剪贴板`);
+    };
+
+    document.getElementById('toggleUnmatchedBtn').onclick = function () {
+      const body = document.getElementById('unmatchedBody');
+      const collapsed = body.classList.toggle('collapsed');
+      this.textContent = collapsed ? '展开' : '收起';
+    };
+
+    document.getElementById('expandAllBtn').onclick = () => { collapsedShops.clear(); renderAll(); };
+    document.getElementById('collapseAllBtn').onclick = () => {
+      const { buckets } = computeBatchPlan();
+      buckets.forEach(b => collapsedShops.add(b.shopName));
+      renderAll();
+    };
+
+    document.getElementById('searchInput').oninput = () => renderAll();
+    document.getElementById('filterShopSel').onchange = () => renderAll();
+    document.getElementById('filterIssueSel').onchange = () => renderAll();
+    document.getElementById('pasteShopSel').onchange = () => renderPasteAssistant(computeBatchPlan().buckets);
+    document.getElementById('asinSepSel').onchange = () => renderPasteAssistant(computeBatchPlan().buckets);
+
+    document.getElementById('clearAllBtn').onclick = () => {
+      videoEntries = [];
+      unmatchedTasks = [];
+      collapsedShops.clear();
+      renderAll();
+      logBox.textContent = '';
+      log('🧹 已清空当前匹配结果（已导入的表格和已连接的目录句柄保留）');
+    };
+
+    // 同步全站 AI 模型状态
+    function refreshAiBadge() {
+      const badge = document.getElementById('aiModelBadge');
+      if (!window.CCSAI) { badge.textContent = 'AI 未加载'; return; }
+      const cfg = window.CCSAI.getConfig();
+      if (cfg && cfg.configured) {
+        const shortModel = String(cfg.model || '').split('/').pop();
+        badge.textContent = `${cfg.providerName || cfg.provider} · ${shortModel}`;
+      } else {
+        badge.textContent = '配置 AI 模型';
+      }
+    }
+    document.getElementById('btnAiConfigTop').onclick = () => {
+      if (window.CCSAI) window.CCSAI.openConfig();
+    };
+    if (window.CCSAI && window.CCSAI.onChange) {
+      window.CCSAI.onChange(refreshAiBadge);
+    }
+
+    // 全局防误拖保护
+    ['dragover', 'dragenter', 'drop'].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
+
+    // =========================================================================
+    // 12. 初始化：恢复偏好、检测浏览器能力与已记忆目录
+    // =========================================================================
+    (async function init() {
+      if (window.self !== window.top) {
+        document.getElementById('openStandaloneBtn').style.display = 'inline-flex';
+      }
+      refreshAiBadge();
+
+      try {
+        if (localStorage.getItem('ccsVideoDestMode') === 'byShop') {
+          document.getElementById('destModeByShop').checked = true;
+          document.getElementById('subPathRow').style.display = 'flex';
+        }
+        const savedSub = localStorage.getItem('ccsVideoDestSubPath');
+        if (savedSub) document.getElementById('destSubPathInput').value = savedSub;
+        if (localStorage.getItem('ccsVideoNameMode') === 'orig') {
+          document.getElementById('nameModeOrig').checked = true;
+        }
+      } catch (e) {}
+
+      if (!HAS_FS_API) {
+        document.getElementById('fsApiWarn').style.display = 'inline';
+        document.getElementById('pickSrcDirBtn').disabled = true;
+        document.getElementById('pickDestDirBtn').disabled = true;
+        document.getElementById('writeFolderBtn').disabled = true;
+        document.getElementById('writeZipBtn').disabled = true;
+      } else {
+        const savedSrc = await loadSavedHandle('srcDir');
+        if (savedSrc) {
+          const btn = document.getElementById('restoreSrcDirBtn');
+          btn.style.display = 'inline-flex';
+          btn.textContent = `🔄 恢复：${savedSrc.name}`;
+          document.getElementById('srcDirStatus').textContent = `待恢复：${savedSrc.name}`;
+          document.getElementById('srcDirStatus').className = 'step-status warn';
+        }
+        const savedDest = await loadSavedHandle('destDir');
+        if (savedDest) {
+          const btn = document.getElementById('restoreDestDirBtn');
+          btn.style.display = 'inline-flex';
+          btn.textContent = `🔄 恢复：${savedDest.name}`;
+          document.getElementById('destDirStatus').textContent = `待恢复：${savedDest.name}`;
+          document.getElementById('destDirStatus').className = 'step-status warn';
+        }
+      }
+
+      log('✅ 批量传视频工具已就绪！支持共享盘极速找视频、未匹配定向补扫、多店铺防关联预警、15个/1.9GB 纯视频流式 ZIP 直写与 AI 60字英文标题助手。');
+    })();
+  })();
+  </script>
+</body>
+</html>

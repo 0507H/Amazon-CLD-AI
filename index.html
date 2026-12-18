@@ -158,6 +158,7 @@ if(!/Lark|Feishu|lark|feishu/i.test(navigator.userAgent)){
         <button class="child-item" data-view="viewPicMulti"><span class="ic">🗂️</span><span class="txt">&nbsp;多ASIN分组打包</span></button>
         <button class="child-item" data-view="viewPicMultiV2"><span class="ic">🚀</span><span class="txt">&nbsp;批量上传图片2.0</span></button>
       </div>
+      <button class="child-item direct-item" data-view="viewVideoMulti"><span class="ic">🎬</span><span class="txt">&nbsp;批量传视频</span></button>
       <button class="child-item direct-item" data-view="viewAdGen"><span class="ic">📝</span><span class="txt">&nbsp;批量广告工具</span></button>
       <button class="child-item direct-item" data-view="viewCoupon"><span class="ic">🎟️</span><span class="txt">&nbsp;批量Coupon生成</span></button>
       <button class="child-item direct-item" data-view="viewAwd"><span class="ic">🚚</span><span class="txt">&nbsp;AWD装箱单转换</span></button>
@@ -483,8 +484,8 @@ window.ExcelJS || document.write('<script src="https://cdnjs.cloudflare.com/ajax
     };
   });
   var items=document.querySelectorAll('.child-item');
-  var pageMap={'viewPicSingle':'page-single','viewPicMulti':'page-multi','viewPicMultiV2':null,'viewAdGen':null,'viewCoupon':null,'viewAwd':null,'viewMskuConv':null,'viewDateFix':null};
-  var subMap={'viewPicSingle':'批量图片 · 单ASIN批量打包','viewPicMulti':'批量图片 · 多ASIN分组打包','viewPicMultiV2':'批量图片 · 批量上传图片2.0','viewAdGen':'批量广告工具','viewCoupon':'批量Coupon生成','viewAwd':'AWD装箱单转换','viewMskuConv':'MSKU转换','viewTutorial':'使用教程','viewDateFix':'批量改日期（不可通用店铺）'};
+  var pageMap={'viewPicSingle':'page-single','viewPicMulti':'page-multi','viewPicMultiV2':null,'viewVideoMulti':null,'viewAdGen':null,'viewCoupon':null,'viewAwd':null,'viewMskuConv':null,'viewDateFix':null};
+  var subMap={'viewPicSingle':'批量图片 · 单ASIN批量打包','viewPicMulti':'批量图片 · 多ASIN分组打包','viewPicMultiV2':'批量图片 · 批量上传图片2.0','viewVideoMulti':'批量传视频 · 共享盘智能筛选与分批输出','viewAdGen':'批量广告工具','viewCoupon':'批量Coupon生成','viewAwd':'AWD装箱单转换','viewMskuConv':'MSKU转换','viewTutorial':'使用教程','viewDateFix':'批量改日期（不可通用店铺）'};
   items.forEach(function(it){
     it.onclick=function(){
       items.forEach(function(x){x.classList.remove('active')});
@@ -4435,6 +4436,7 @@ const BASE_TPL_B64_DE = "UEsDBAoAAAAAAIdO4kAAAAAAAAAAAAAAAAAJAAAAZG9jUHJvcHMvUEs
 <section class="view" id="viewDateFix" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="date-fix.html?embed=1" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
 <section class="view" id="viewTutorial" style="padding:0;background:#f5f7fa;width:100%;height:calc(100vh);overflow:hidden"><iframe src="tutorial.html?v=8" style="width:100%;height:100%;border:none;display:block"></iframe></section>
 <section class="view" id="viewPicMultiV2" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="pic-multi-v2.html?v=20261216-1430" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
+<section class="view" id="viewVideoMulti" style="padding:0;background:#f5f7fa;width:100%;min-height:calc(100vh - 60px)"><iframe src="video-multi.html?v=20261218-1635" style="width:100%;height:calc(100vh - 60px);border:none;display:block"></iframe></section>
 
 
 </main></div>
